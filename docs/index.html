@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Out of Its Depth</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Does an adaptive tutor know when its reading of a learner is unreliable? A leave-one-school-out pilot on ASSISTments, plus four earlier studies asking the same question.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single reading column with full-width figure panels; three views switched by hash tabs. */
+:root {
+  --bg: #f7f8fa; --panel: #ffffff; --ink: #11161d; --ink-2: #4a5462; --ink-3: #7a8494;
+  --rule: #e2e6ec; --grid: #edf0f4;
+  --evidence: #2a78d6; --confidence: #eb6834; --neutral: #8a94a3;
+  --warn: #b26b00; --warn-bg: #fff3df; --good: #1a7f37; --bad: #c62f2f;
+  --correct: #11161d; --wrong-ring: #11161d; --prefix: #eef2f8;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1318; --panel: #171c23; --ink: #eef1f5; --ink-2: #b4bcc8; --ink-3: #8a93a1;
+  --rule: #2a313b; --grid: #222830; --evidence: #4a92ea; --confidence: #e8743f; --neutral: #8a94a3;
+  --warn: #f0b04a; --warn-bg: #3a2a10; --good: #4cc26a; --bad: #ef6b6b;
+  --correct: #eef1f5; --wrong-ring: #eef1f5; --prefix: #1e2630; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1318; --panel: #171c23; --ink: #eef1f5; --ink-2: #b4bcc8; --ink-3: #8a93a1;
+  --rule: #2a313b; --grid: #222830; --evidence: #4a92ea; --confidence: #e8743f; --neutral: #8a94a3;
+  --warn: #f0b04a; --warn-bg: #3a2a10; --good: #4cc26a; --bad: #ef6b6b;
+  --correct: #eef1f5; --wrong-ring: #eef1f5; --prefix: #1e2630; color-scheme: dark }
+
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--f-body); margin: 0 }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.15 }
+h1 { font-size: clamp(30px, 5.4vw, 48px); letter-spacing: -0.02em; font-weight: 700 }
+h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em }
+h3 { font-size: 16px; font-weight: 600 }
+p { margin: 0; max-width: 68ch }
+.muted { color: var(--ink-2) }
+.small { font-size: 13px; color: var(--ink-3) }
+.eyebrow { font: 500 12px/1.4 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3) }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums }
+a { color: var(--evidence) }
+a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--evidence); outline-offset: 2px }
+
+header.top { display: grid; gap: 14px; padding-bottom: 22px; border-bottom: 1px solid var(--rule) }
+.byline { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2) }
+nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px }
+nav.tabs a { text-decoration: none; color: var(--ink-2); font: 500 14px var(--f-body); padding: 7px 12px; border-radius: 6px; border: 1px solid transparent }
+nav.tabs a[aria-current="page"] { color: var(--ink); background: var(--panel); border-color: var(--rule) }
+nav.tabs a:hover { color: var(--ink) }
+
+section.view { display: grid; gap: 36px; padding-top: 30px }
+.lede { font-size: 17px; line-height: 1.6; color: var(--ink-2); max-width: 66ch }
+.lede b { color: var(--ink); font-weight: 600 }
+
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px }
+.finding { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 16px; display: grid; gap: 6px; align-content: start; min-width: 0 }
+.finding .tag { font: 500 11px var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3) }
+.finding .num { font: 600 26px/1.1 var(--f-display); font-variant-numeric: tabular-nums }
+.finding .num small { font-size: 14px; color: var(--ink-3); font-weight: 500 }
+.finding p { font-size: 13.5px; color: var(--ink-2) }
+.vs-e { color: var(--evidence) } .vs-c { color: var(--confidence) }
+
+.fig { display: grid; gap: 12px; min-width: 0 }
+.fig-head { display: grid; gap: 4px }
+.panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 16px; min-width: 0 }
+.chart { width: 100%; overflow-x: auto }
+.chart svg { display: block; width: 100%; height: auto; min-width: 520px }
+.chart.narrow svg { min-width: 0 }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--ink-2); align-items: center }
+.key { display: inline-flex; align-items: center; gap: 6px }
+.sw { width: 12px; height: 3px; border-radius: 2px; display: inline-block }
+.sw.dot { width: 9px; height: 9px; border-radius: 50% }
+.sw.ring { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--ink); background: transparent }
+.sw.dash { background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px); height: 2px }
+.caption { font-size: 13.5px; color: var(--ink-2); max-width: 72ch }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px }
+
+.picker { display: flex; flex-wrap: wrap; gap: 6px }
+.picker button { font: 500 12.5px var(--f-mono); padding: 6px 10px; border-radius: 6px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink-2); cursor: pointer }
+.picker button[aria-pressed="true"] { border-color: var(--ink); color: var(--ink) }
+.picker button .pip { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: var(--neutral) }
+.picker button .pip.fl { background: var(--warn) }
+.learner-meta { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: var(--ink-2) }
+.learner-meta b { color: var(--ink); font-weight: 600 }
+.chip { display: inline-flex; align-items: center; gap: 5px; font: 500 11.5px var(--f-mono); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-2) }
+.chip.flag { background: var(--warn-bg); color: var(--warn); border-color: transparent }
+.chip.flag::before { content: "▲"; font-size: 8px }
+.chip.ok::before { content: "●"; font-size: 8px; color: var(--neutral) }
+
+.tip { position: fixed; pointer-events: none; background: var(--panel); color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; padding: 6px 9px; font: 12px/1.45 var(--f-body); box-shadow: 0 4px 16px rgba(0,0,0,.12); z-index: 20; max-width: 260px }
+.tip .mono { font-size: 11.5px }
+
+/* four settings */
+.settings { display: grid; gap: 14px }
+.setting { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 18px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: center }
+.setting.next { border-style: dashed }
+.setting .meta { display: flex; flex-wrap: wrap; gap: 6px }
+.setting .body { display: grid; gap: 8px; min-width: 0 }
+.setting p { font-size: 14px; color: var(--ink-2) }
+@media (max-width: 720px) { .setting { grid-template-columns: minmax(0, 1fr) } }
+.bars { display: grid; gap: 8px; font-size: 12.5px }
+.bar-row { display: grid; grid-template-columns: 130px 1fr 52px; gap: 8px; align-items: center }
+.bar-track { height: 10px; background: var(--grid); border-radius: 0 4px 4px 0; position: relative }
+.bar-fill { position: absolute; top: 0; bottom: 0; border-radius: 0 4px 4px 0 }
+.bar-row .v { font-family: var(--f-mono); text-align: right; font-variant-numeric: tabular-nums }
+
+.method { display: grid; gap: 22px }
+.method dl { display: grid; grid-template-columns: 170px minmax(0,1fr); gap: 10px 18px; margin: 0 }
+.method dt { font-weight: 600; font-size: 14px }
+.method dd { margin: 0; color: var(--ink-2); font-size: 14px }
+@media (max-width: 600px) { .method dl { grid-template-columns: minmax(0,1fr) } .method dd { margin-bottom: 8px } }
+pre { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font: 12.5px/1.6 var(--f-mono); margin: 0 }
+table.t { border-collapse: collapse; font-size: 13px; width: 100% }
+table.t th, table.t td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule) }
+table.t td.n, table.t th.n { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums }
+.tbl { overflow-x: auto }
+footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ink-3); display: grid; gap: 6px }
+@media (prefers-reduced-motion: no-preference) { .picker button, nav.tabs a { transition: border-color .15s, color .15s } }
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">Lamia Islam · research pilot · ASSISTments 2009–10</span>
+    <h1>Does the tutor know when it is out of its depth?</h1>
+    <p class="lede">An adaptive tutor keeps a running guess of what each learner knows. I tested whether it can tell, from a learner's first five answers, when that guess is about to go wrong, using <b id="h-learners"></b> real learners and holding out one school at a time.</p>
+    <nav class="tabs" aria-label="Views">
+      <a href="#pilot">The pilot</a>
+      <a href="#four-settings">One question, four settings</a>
+      <a href="#method">Method and limits</a>
+    </nav>
+  </header>
+
+  <!-- PILOT -->
+  <section class="view" id="v-pilot" aria-labelledby="t-pilot">
+    <h2 id="t-pilot" hidden>The pilot</h2>
+    <div class="findings" id="findings"></div>
+
+    <div class="fig">
+      <div class="fig-head">
+        <span class="eyebrow">Real learners from schools the tutor never saw</span>
+        <h2>What the tutor sees, and what it misses</h2>
+        <p class="caption">Each dot is one answer. The tutor reads the first five (shaded), then predicts the next ten. The two competence scores are computed from the shaded part only. Pick a learner.</p>
+      </div>
+      <div class="panel" style="display:grid;gap:12px">
+        <div class="picker" id="picker" role="group" aria-label="Choose a learner"></div>
+        <div class="learner-meta" id="lmeta"></div>
+        <div class="chart" id="c-learner"></div>
+        <div class="legend">
+          <span class="key"><span class="sw dot" style="background:var(--correct)"></span>correct</span>
+          <span class="key"><span class="sw ring"></span>wrong</span>
+          <span class="key" style="color:var(--ink-2)"><span class="sw" style="background:var(--ink-2)"></span>tutor's P(correct), population prior</span>
+          <span class="key" style="color:var(--confidence)"><span class="sw dash"></span>after re-reading this learner's prior</span>
+        </div>
+        <p class="caption" id="lnote"></p>
+      </div>
+    </div>
+
+    <div class="fig">
+      <div class="fig-head">
+        <span class="eyebrow">D1 · Detection</span>
+        <h2>Both scores point at the right learners; evidence separates the extremes better</h2>
+        <p class="caption">Learner–skill sequences in the held-out schools, sorted into tenths by each score (left = lowest). The y-axis is the share whose next ten predictions turned out unreliable (future Brier score above the in-distribution 75th percentile).</p>
+      </div>
+      <div class="panel">
+        <div class="legend" style="margin-bottom:6px">
+          <span class="key" style="color:var(--evidence)"><span class="sw" style="background:var(--evidence)"></span>Prefix evidence</span>
+          <span class="key" style="color:var(--confidence)"><span class="sw" style="background:var(--confidence)"></span>Model's own confidence</span>
+        </div>
+        <div class="chart" id="c-deciles"></div>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="fig">
+        <div class="fig-head">
+          <span class="eyebrow">D1 · per school</span>
+          <h3>AUROC for flagging unreliable sequences</h3>
+          <p class="caption">One row per held-out school. 0.5 is chance.</p>
+        </div>
+        <div class="panel"><div class="legend" style="margin-bottom:4px"><span class="key"><span class="sw dot" style="background:var(--evidence)"></span>evidence</span><span class="key"><span class="sw dot" style="background:var(--confidence)"></span>confidence</span></div><div class="chart narrow" id="c-auroc"></div></div>
+      </div>
+      <div class="fig">
+        <div class="fig-head">
+          <span class="eyebrow">G · Gating</span>
+          <h3>A 20% flag rate set on familiar learners does not stay 20%</h3>
+          <p class="caption">Threshold fixed on in-distribution learners, then applied to each new school.</p>
+        </div>
+        <div class="panel"><div class="legend" style="margin-bottom:4px"><span class="key"><span class="sw dot" style="background:var(--evidence)"></span>evidence</span><span class="key"><span class="sw dot" style="background:var(--confidence)"></span>confidence</span></div><div class="chart narrow" id="c-gate"></div></div>
+      </div>
+    </div>
+
+    <div class="fig">
+      <div class="fig-head">
+        <span class="eyebrow">A · Acting</span>
+        <h2>Re-reading the same answers does not fix the reading</h2>
+        <p class="caption">When flagged, the tutor refits this learner's starting knowledge from the five answers it already has. Bars show the change in future Brier score (right is better). It helps three learners in four by a little and hurts the rest by a lot, and it hurts flagged learners most. The information to fix the reading is not in the answers the tutor already has. It has to ask for new information.</p>
+      </div>
+      <div class="two">
+        <div class="panel"><div class="chart narrow" id="c-act"></div></div>
+        <div class="panel"><div class="chart narrow" id="c-shrink"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOUR SETTINGS -->
+  <section class="view" id="v-four-settings" aria-labelledby="t-four" hidden>
+    <div class="fig-head">
+      <h2 id="t-four">One question, four settings</h2>
+      <p class="lede">Every project I have worked on ended with a system confident in the wrong place. The numbers below are from those papers; the last row is the pilot on this page.</p>
+    </div>
+    <div class="settings" id="settings"></div>
+  </section>
+
+  <!-- METHOD -->
+  <section class="view" id="v-method" aria-labelledby="t-method" hidden>
+    <div class="method">
+      <h2 id="t-method">Method and limits</h2>
+      <dl id="mdl"></dl>
+      <div class="fig">
+        <h3>Per-school results</h3>
+        <div class="tbl"><table class="t" id="tbl"></table></div>
+      </div>
+      <div class="fig">
+        <h3>Reproduce</h3>
+        <pre>pip install numpy pandas scipy scikit-learn
+python src/run_experiment.py   # ~2 min, writes results/
+python src/analyse.py          # summary.json + docs/data.json
+python src/shrinkage_check.py
+python src/build_site.py       # writes docs/index.html</pre>
+      </div>
+      <div class="fig">
+        <h3>What this pilot does not show</h3>
+        <ul class="caption" id="limits" style="padding-left:18px;margin:0;display:grid;gap:6px"></ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Lamia Islam · B.Sc. ICE, PUST · interests: adaptive learning systems, learner modelling, evaluation validity</span>
+    <span>Data: ASSISTments 2009–2010 skill-builder (public). Every number on this page is generated by the code in this repository.</span>
+  </footer>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+const DATA = {"summary":{"n_sequences":19531,"n_learners":2368,"n_new_school_sequences":8466,"n_schools":8,"skills":30,"D1":{"confidence":{"auroc":0.6051098407244158,"ci":[0.5912702307676573,0.6188221319036294],"auroc_in_dist":0.6723199812075605},"evidence":{"auroc":0.6462855961102077,"ci":[0.6318500072410759,0.6600393562381683],"auroc_in_dist":0.6500101149107094}},"D2":{"confidence":{"auroc":0.5358586362935919},"evidence":{"auroc":0.522738424885704}},"D1_per_school":{"confidence":[0.603549833328197,0.48725774225774227,0.6931867229160577,0.5679396279396279,0.7074786324786324,0.6723360678241581,0.5472415979708307,0.5352044753086419],"evidence":[0.6541144372707941,0.5303446553446554,0.6557474625120087,0.5657634257634258,0.7241452991452991,0.6299404781515281,0.5507996899880223,0.6762795781893004]},"D2_per_school":{"confidence":[0.5239915631857839,0.6337017741481273,0.5301093123010931,0.5575025011962242,0.3964178584414011,0.44492682889629454,0.412113607600423,0.6722415623200921],"evidence":[0.49851441372727434,0.7132967239275321,0.5202769027910044,0.593006437861586,0.38348760756271966,0.49651493544623326,0.41026724571349316,0.6055452108520437]},"schools":[2770,5260,76,5056,5307,73,5177,5448],"unreliable_rate":{"new_school":0.24344436569808647,"in_dist":0.244304241149667},"G":{"confidence":{"target":0.2,"per_school":[{"flag_new":0.16674249317561418,"flag_in":0.19362745098039216,"precision_new":0.3478854024556617},{"flag_new":0.3584905660377358,"flag_in":0.2373134328358209,"precision_new":0.37719298245614036},{"flag_new":0.1656288916562889,"flag_in":0.15555555555555556,"precision_new":0.518796992481203},{"flag_new":0.3487972508591065,"flag_in":0.25569620253164554,"precision_new":0.3694581280788177},{"flag_new":0.06756756756756757,"flag_in":0.19955156950672645,"precision_new":0.2},{"flag_new":0.15684315684315683,"flag_in":0.19236641221374046,"precision_new":0.4267515923566879},{"flag_new":0.11274509803921569,"flag_in":0.2002652519893899,"precision_new":0.2608695652173913},{"flag_new":0.4201388888888889,"flag_in":0.18911917098445596,"precision_new":0.24793388429752067}],"flag_new_mean":0.22461923913344684,"flag_in_mean":0.2029368808247159,"precision_new":0.3639661426844015},"evidence":{"target":0.2,"per_school":[{"flag_new":0.17424931756141948,"flag_in":0.20833333333333334,"precision_new":0.3224543080939948},{"flag_new":0.4559748427672956,"flag_in":0.2253731343283582,"precision_new":0.4586206896551724},{"flag_new":0.1980074719800747,"flag_in":0.16209150326797386,"precision_new":0.48427672955974843},{"flag_new":0.3487972508591065,"flag_in":0.23417721518987342,"precision_new":0.32019704433497537},{"flag_new":0.11486486486486487,"flag_in":0.1591928251121076,"precision_new":0.29411764705882354},{"flag_new":0.1998001998001998,"flag_in":0.17404580152671756,"precision_new":0.31},{"flag_new":0.1650326797385621,"flag_in":0.21750663129973474,"precision_new":0.2871287128712871},{"flag_new":0.2222222222222222,"flag_in":0.18264248704663213,"precision_new":0.453125}],"flag_new_mean":0.23486860622421815,"flag_in_mean":0.19542036638809135,"precision_new":0.35944444444444446}},"A":{"brier_no_action":0.17699713271078854,"brier_adapt_all":0.1800389017131016,"gain_flagged_confidence":-0.0046048744215262515,"gain_flagged_confidence_ci":[-0.005883617884670491,-0.003373541823792082],"gain_unflagged_confidence":-0.0026622363594213457,"brier_gate_confidence":0.17789678571022205,"n_flagged_confidence":1654,"gain_flagged_evidence":-0.007858970459233058,"gain_flagged_evidence_ci":[-0.009548310434018777,-0.005836209109528143],"gain_unflagged_evidence":-0.0017409945314976179,"brier_gate_evidence":0.17866806902387847,"n_flagged_evidence":1800,"gain_random":-0.0030205982361145773,"gain_random_ci":[-0.004218862454649662,-0.0020592577105607566],"gain_all":-0.003041769002313091,"share_helped_all":0.7449799196787149}},"dist":{"confidence":{"edges":[0.0,0.0417,0.0833,0.125,0.1667,0.2083,0.25,0.2917,0.3333,0.375,0.4167,0.4583,0.5,0.5417,0.5833,0.625,0.6667,0.7083,0.75,0.7917,0.8333,0.875,0.9167,0.9583,1.0],"reliable":[0.02264,0.02279,0.02545,0.02014,0.05246,0.01561,0.05449,0.02685,0.03123,0.10055,0.04247,0.0701,0.13411,0.06011,0.12537,0.05074,0.04247,0.04262,0.04356,0.01265,0.00359,0.0,0.0,0.0],"unreliable":[0.05046,0.05434,0.04318,0.03154,0.06065,0.03639,0.05095,0.04124,0.05822,0.07132,0.06599,0.09122,0.09219,0.0655,0.06599,0.02669,0.03299,0.03445,0.01456,0.00243,0.0097,0.0,0.0,0.0]},"evidence":{"edges":[-1.6,-1.5333,-1.4667,-1.4,-1.3333,-1.2667,-1.2,-1.1333,-1.0667,-1.0,-0.9333,-0.8667,-0.8,-0.7333,-0.6667,-0.6,-0.5333,-0.4667,-0.4,-0.3333,-0.2667,-0.2,-0.1333,-0.0667,0.0],"reliable":[0.0,0.0,0.0,0.0,0.00031,0.00047,0.00062,0.00141,0.01046,0.02467,0.05277,0.09836,0.13224,0.0765,0.08478,0.20765,0.07276,0.03372,0.03419,0.06417,0.08087,0.02404,0.0,0.0],"unreliable":[0.0,0.0,0.0,0.0,0.00097,0.0034,0.0034,0.00582,0.01892,0.04512,0.09219,0.16012,0.213,0.09461,0.08103,0.13392,0.04076,0.01698,0.03154,0.02135,0.01698,0.01989,0.0,0.0]}},"deciles":{"confidence":{"brier":[0.2294,0.2209,0.2066,0.1894,0.1837,0.1771,0.1578,0.1416,0.1466,0.117],"unreliable":[0.3979,0.3152,0.2955,0.2007,0.292,0.2385,0.2045,0.1488,0.1773,0.1641],"gain":[-0.006,-0.0031,-0.0037,-0.0032,-0.0018,-0.0023,-0.0066,-0.0007,-0.0011,-0.0019]},"evidence":{"brier":[0.2169,0.2074,0.2107,0.2081,0.2027,0.1663,0.1624,0.148,0.1463,0.1012],"unreliable":[0.3837,0.3518,0.3381,0.3188,0.2518,0.2019,0.2021,0.144,0.1407,0.1015],"gain":[-0.0103,-0.0063,-0.0017,-0.0039,-0.0013,-0.0021,-0.0036,-0.0007,-0.0002,-0.0003]}},"examples":[{"id":"L01","kind":"evidence caught it, confidence did not","skill":"Multiplication and Division Integers","school":5260,"x":[0,1,0,1,0,0,0,1,0,0,0,1,1],"p":[0.8156,0.6592,0.8322,0.7247,0.8424,0.7715,0.5316,0.2582,0.6578,0.3542,0.1867,0.1478,0.4436],"pa":[0.1065,0.1343,0.3934,0.1989,0.5723,0.283,0.1679,0.1444,0.4319,0.2125,0.1527,0.1418,0.4224],"L":[0.7405,0.9661,0.8259,0.9793,0.8869,0.5741,0.2178,0.7387,0.343,0.1246,0.0739,0.4595,0.8949],"confidence":0.543,"evidence":-1.212,"brier":0.382,"brier_adapt":0.271,"L0_individual":0.02,"flag_evidence":true,"flag_confidence":false},{"id":"L02","kind":"evidence caught it, confidence did not","skill":"Ordering Integers","school":2770,"x":[1,1,0,1,0,0,1,1,0,0,0,0,0,0,1],"p":[0.8025,0.8273,0.8393,0.8116,0.8318,0.7863,0.6716,0.7494,0.799,0.6982,0.5476,0.4474,0.411,0.4009,0.3983],"pa":[0.3946,0.414,0.4522,0.4125,0.4492,0.4116,0.401,0.4271,0.4758,0.4199,0.4033,0.3989,0.3978,0.3975,0.3974],"L":[0.9524,0.9783,0.9185,0.9621,0.8641,0.6168,0.7845,0.8913,0.6743,0.3496,0.1338,0.0554,0.0335,0.0279,0.078],"confidence":0.573,"evidence":-0.846,"brier":0.311,"brier_adapt":0.226,"L0_individual":0.02,"flag_evidence":true,"flag_confidence":false},{"id":"L03","kind":"evidence caught it, confidence did not","skill":"Stem and Leaf Plot","school":5177,"x":[0,1,1,0,0,0,0,0,1,0,0,0],"p":[0.6244,0.4814,0.6999,0.7591,0.734,0.6676,0.54,0.3985,0.3117,0.5965,0.4501,0.3382],"pa":[0.1504,0.2293,0.4912,0.7037,0.6022,0.4561,0.3416,0.2873,0.2677,0.5483,0.4053,0.3149],"L":[0.5425,0.8874,0.9809,0.9413,0.8364,0.6351,0.4116,0.2746,0.7243,0.4932,0.3164,0.234],"confidence":0.335,"evidence":-0.963,"brier":0.292,"brier_adapt":0.215,"L0_individual":0.02,"flag_evidence":true,"flag_confidence":false},{"id":"L04","kind":"both flagged","skill":"Addition and Subtraction Fractions","school":5056,"x":[0,1,1,0,0,1,1,1,0,0,0,0,0,0,0],"p":[0.6407,0.4264,0.7207,0.7962,0.7604,0.6453,0.7834,0.8049,0.8076,0.8064,0.8013,0.7804,0.7049,0.5217,0.3174],"pa":[0.1204,0.1674,0.4345,0.7241,0.5588,0.3451,0.6771,0.7891,0.8057,0.7982,0.7681,0.6669,0.4608,0.2803,0.2071],"L":[0.4561,0.8755,0.9831,0.9322,0.7681,0.9649,0.9956,0.9995,0.9977,0.9905,0.9606,0.853,0.5919,0.3008,0.1605],"confidence":0.291,"evidence":-1.045,"brier":0.363,"brier_adapt":0.323,"L0_individual":0.02,"flag_evidence":true,"flag_confidence":true},{"id":"L05","kind":"both flagged","skill":"Equation Solving Two or Fewer Steps","school":5056,"x":[0,1,0,1,0,0,0,0,0,0,0,1,0,0,0],"p":[0.5829,0.4669,0.6133,0.5052,0.6376,0.5405,0.4219,0.331,0.2832,0.263,0.2552,0.2523,0.3403,0.2875,0.2647],"pa":[0.2256,0.2418,0.3147,0.276,0.3913,0.3134,0.2754,0.2599,0.254,0.2518,0.2511,0.2508,0.3367,0.2859,0.264],"L":[0.4901,0.7754,0.5648,0.8228,0.6336,0.4025,0.2254,0.1323,0.0928,0.0776,0.072,0.2435,0.1406,0.0961,0.0789],"confidence":0.081,"evidence":-0.857,"brier":0.162,"brier_adapt":0.126,"L0_individual":0.02,"flag_evidence":true,"flag_confidence":true},{"id":"L06","kind":"not flagged, tutor read the learner well","skill":"Ordering Fractions","school":5177,"x":[1,1,1,1,1,1,1,0,1,1,1,1,1],"p":[0.7512,0.8397,0.887,0.9085,0.9174,0.921,0.9225,0.9231,0.9208,0.9224,0.923,0.9233,0.9234],"pa":[0.913,0.9192,0.9218,0.9228,0.9232,0.9233,0.9234,0.9234,0.9233,0.9234,0.9234,0.9234,0.9234],"L":[0.84,0.9305,0.9714,0.9885,0.9954,0.9982,0.9993,0.9949,0.998,0.9992,0.9997,0.9999,1.0],"confidence":0.842,"evidence":-0.153,"brier":0.112,"brier_adapt":0.112,"L0_individual":0.98,"flag_evidence":false,"flag_confidence":false},{"id":"L07","kind":"not flagged, tutor read the learner well","skill":"Ordering Fractions","school":5177,"x":[1,1,1,1,1,0,0,1,1,1,1,1],"p":[0.7512,0.8397,0.887,0.9085,0.9174,0.921,0.9068,0.8258,0.8803,0.9055,0.9162,0.9206],"pa":[0.913,0.9192,0.9218,0.9228,0.9232,0.9233,0.9227,0.9182,0.9214,0.9226,0.9231,0.9233],"L":[0.84,0.9305,0.9714,0.9885,0.9954,0.9683,0.8135,0.9175,0.9658,0.9862,0.9945,0.9978],"confidence":0.842,"evidence":-0.153,"brier":0.248,"brier_adapt":0.248,"L0_individual":0.98,"flag_evidence":false,"flag_confidence":false},{"id":"L08","kind":"missed: unreliable but not flagged","skill":"Table","school":2770,"x":[0,1,1,1,0,0,0,0,0,1,0,0,0,0,0],"p":[0.6521,0.4311,0.79,0.8038,0.8041,0.8041,0.804,0.8036,0.802,0.7949,0.8039,0.8033,0.8005,0.7888,0.7424],"pa":[0.7884,0.7407,0.8027,0.8041,0.8041,0.8041,0.8041,0.804,0.8039,0.8032,0.8041,0.804,0.8037,0.8026,0.7975],"L":[0.5251,0.982,0.9996,1.0,1.0,0.9999,0.9994,0.9973,0.9883,0.9998,0.999,0.9955,0.9806,0.9215,0.7398],"confidence":0.608,"evidence":-0.796,"brier":0.573,"brier_adapt":0.584,"L0_individual":0.98,"flag_evidence":false,"flag_confidence":false},{"id":"L09","kind":"missed: unreliable but not flagged","skill":"Multiplication and Division Integers","school":5260,"x":[1,0,1,1,1,0,0,0,0,0,1,1],"p":[0.8156,0.8538,0.8317,0.8555,0.858,0.8582,0.8581,0.8572,0.8521,0.8223,0.684,0.8363],"pa":[0.8429,0.8567,0.8488,0.8573,0.8582,0.8583,0.8582,0.8579,0.8561,0.8453,0.7864,0.8504],"L":[0.9941,0.9654,0.9964,0.9996,1.0,0.9998,0.9987,0.9919,0.9531,0.7729,0.9714,0.997],"confidence":0.716,"evidence":-0.524,"brier":0.534,"brier_adapt":0.532,"L0_individual":0.98,"flag_evidence":false,"flag_confidence":false}],"K":5,"H":10,"shrink":{"0.0":-3.480120895355765e-07,"0.25":-0.00034424904937664197,"0.5":-0.0009233777121406753,"0.75":-0.0017220702098094754,"1.0":-0.0030421467584445297}};
+const S = DATA.summary, A = S.A;
+const $ = (s) => document.querySelector(s);
+const f2 = (x) => x.toFixed(2), f3 = (x) => x.toFixed(3), pct = (x) => Math.round(x * 100) + "%";
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function svg(w, h, host) { host.innerHTML = ""; return el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img" }, host); }
+function txt(p, x, y, s, a = {}) { const t = el("text", Object.assign({ x, y, "font-size": 11, fill: "var(--ink-3)", "font-family": "var(--f-body)" }, a), p); t.textContent = s; return t; }
+const tip = $("#tip");
+function hover(node, html) {
+  node.style.cursor = "default";
+  node.addEventListener("pointermove", (e) => { tip.innerHTML = html; tip.hidden = false;
+    const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8); tip.style.left = x + "px"; tip.style.top = (e.clientY + 14) + "px"; });
+  node.addEventListener("pointerleave", () => tip.hidden = true);
+}
+$("#h-learners").textContent = S.n_learners.toLocaleString();
+
+/* ---------- findings ---------- */
+const d1 = S.D1, g = S.G;
+const flagNew = S.G.evidence.per_school.map(p => p.flag_new);
+const findings = [
+  { tag: "Detection, new schools", num: `<span class="vs-e">${f2(d1.evidence.auroc)}</span> <small>vs</small> <span class="vs-c">${f2(d1.confidence.auroc)}</span>`,
+    p: `AUROC of prefix evidence vs the model's own confidence for spotting learners it will mispredict. 95% CIs ${f2(d1.evidence.ci[0])}–${f2(d1.evidence.ci[1])} and ${f2(d1.confidence.ci[0])}–${f2(d1.confidence.ci[1])}.` },
+  { tag: "Moving schools", num: `<span class="vs-c">${f2(d1.confidence.auroc_in_dist)}→${f2(d1.confidence.auroc)}</span>`,
+    p: `Confidence works on familiar learners but loses ground in a new school. Evidence holds (${f2(d1.evidence.auroc_in_dist)}→${f2(d1.evidence.auroc)}).` },
+  { tag: "Shift detection", num: `${f2(S.D2.evidence.auroc)} <small>/</small> ${f2(S.D2.confidence.auroc)}`,
+    p: `Neither score can tell a new school's learners apart, and it does not need to: the school is not the problem, individual learners are.` },
+  { tag: "Gating", num: `${pct(Math.min(...flagNew))}–${pct(Math.max(...flagNew))}`,
+    p: `Realised flag rate across new schools for a threshold set to flag 20% of familiar learners.` },
+];
+$("#findings").innerHTML = findings.map(x => `<div class="finding"><span class="tag">${x.tag}</span><span class="num">${x.num}</span><p>${x.p}</p></div>`).join("");
+
+/* ---------- learner explorer ---------- */
+const EX = DATA.examples, K = DATA.K;
+let cur = 0;
+function drawLearner() {
+  const e = EX[cur], n = e.x.length, W = 760, H = 250, m = { l: 44, r: 16, t: 14, b: 34 };
+  const host = $("#c-learner"), s = svg(W, H, host);
+  const X = (i) => m.l + (i + 0.5) * (W - m.l - m.r) / n, Y = (v) => m.t + (1 - v) * (H - m.t - m.b);
+  el("rect", { x: m.l, y: m.t, width: X(K - 1) - m.l + (W - m.l - m.r) / n / 2, height: H - m.t - m.b, fill: "var(--prefix)" }, s);
+  txt(s, m.l + 6, m.t + 14, "read by tutor", { "font-size": 10.5 });
+  txt(s, X(K) - 4, m.t + 14, "predicted →", { "font-size": 10.5 });
+  for (const v of [0, .25, .5, .75, 1]) { el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: "var(--grid)" }, s); txt(s, m.l - 8, Y(v) + 4, v.toFixed(2), { "text-anchor": "end", "font-family": "var(--f-mono)", "font-size": 10 }); }
+  for (let i = 0; i < n; i++) txt(s, X(i), H - m.b + 16, i + 1, { "text-anchor": "middle", "font-family": "var(--f-mono)", "font-size": 10 });
+  txt(s, (m.l + W - m.r) / 2, H - 4, "answer number", { "text-anchor": "middle" });
+  const line = (arr, from, stroke, dash) => el("path", { d: arr.map((v, i) => i < from ? "" : `${i === from ? "M" : "L"}${X(i)},${Y(v)}`).join(""), fill: "none", stroke, "stroke-width": 2, "stroke-dasharray": dash || "none", "stroke-linejoin": "round" }, s);
+  line(e.p, 0, "var(--ink-2)");
+  line(e.pa, K, "var(--confidence)", "5 4");
+  e.x.forEach((v, i) => {
+    const c = el("circle", { cx: X(i), cy: Y(v), r: 5, fill: v ? "var(--correct)" : "var(--panel)", stroke: "var(--wrong-ring)", "stroke-width": 2 }, s);
+    const hit = el("rect", { x: X(i) - (W - m.l - m.r) / n / 2, y: m.t, width: (W - m.l - m.r) / n, height: H - m.t - m.b, fill: "transparent" }, s);
+    hover(hit, `<b>Answer ${i + 1}</b> · ${v ? "correct" : "wrong"}<br><span class="mono">tutor P(correct) ${f2(e.p[i])}${i >= K ? `<br>re-read ${f2(e.pa[i])}` : ""}<br>P(knows skill) after ${f2(e.L[i])}</span>`);
+  });
+  $("#lmeta").innerHTML = `<span>Skill <b>${e.skill}</b></span><span>Held-out school <b class="mono">#${e.school}</b></span>
+    <span>Evidence <b class="mono">${f2(e.evidence)}</b> <span class="chip ${e.flag_evidence ? "flag" : "ok"}">${e.flag_evidence ? "flagged" : "not flagged"}</span></span>
+    <span>Confidence <b class="mono">${f2(e.confidence)}</b> <span class="chip ${e.flag_confidence ? "flag" : "ok"}">${e.flag_confidence ? "flagged" : "not flagged"}</span></span>
+    <span>Future Brier <b class="mono">${f3(e.brier)}</b> → re-read <b class="mono">${f3(e.brier_adapt)}</b></span>`;
+  $("#lnote").textContent = {
+    "evidence caught it, confidence did not": "The tutor was confident about the next answer, but its predictions had already fit this learner's first answers badly. Evidence flagged it; confidence did not.",
+    "both flagged": "Both scores flagged this learner.",
+    "not flagged, tutor read the learner well": "Neither score flagged this learner, and the predictions held up.",
+    "missed: unreliable but not flagged": "A miss. The first five answers looked ordinary, then the learner's pattern changed. No score computed on the prefix could see this coming.",
+  }[e.kind];
+  document.querySelectorAll("#picker button").forEach((b, i) => b.setAttribute("aria-pressed", i === cur));
+}
+$("#picker").innerHTML = EX.map((e, i) => `<button type="button" title="${e.kind}"><span class="pip ${e.flag_evidence ? "fl" : ""}"></span>${e.id} · ${e.kind.split(",")[0].replace(":", "")}</button>`).join("");
+document.querySelectorAll("#picker button").forEach((b, i) => b.addEventListener("click", () => { cur = i; drawLearner(); }));
+
+/* ---------- deciles ---------- */
+function drawDeciles() {
+  const W = 760, H = 250, m = { l: 48, r: 16, t: 12, b: 38 }, s = svg(W, H, $("#c-deciles"));
+  const all = [...DATA.deciles.evidence.unreliable, ...DATA.deciles.confidence.unreliable];
+  const ymax = Math.ceil(Math.max(...all) * 10) / 10;
+  const X = (i) => m.l + i * (W - m.l - m.r) / 9, Y = (v) => m.t + (1 - v / ymax) * (H - m.t - m.b);
+  for (let v = 0; v <= ymax + 1e-9; v += 0.1) { el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: "var(--grid)" }, s); txt(s, m.l - 8, Y(v) + 4, pct(v), { "text-anchor": "end", "font-family": "var(--f-mono)", "font-size": 10 }); }
+  for (let i = 0; i < 10; i++) txt(s, X(i), H - m.b + 16, i + 1, { "text-anchor": "middle", "font-family": "var(--f-mono)", "font-size": 10 });
+  txt(s, m.l, H - 4, "← lowest score (tutor least sure)", {});
+  txt(s, W - m.r, H - 4, "highest score →", { "text-anchor": "end" });
+  el("line", { x1: m.l, x2: W - m.r, y1: Y(S.unreliable_rate.new_school), y2: Y(S.unreliable_rate.new_school), stroke: "var(--neutral)", "stroke-dasharray": "3 4" }, s);
+  txt(s, W - m.r, Y(S.unreliable_rate.new_school) - 6, `base rate ${pct(S.unreliable_rate.new_school)}`, { "text-anchor": "end", "font-size": 10.5 });
+  for (const [k, col, lab] of [["confidence", "var(--confidence)", "Confidence"], ["evidence", "var(--evidence)", "Evidence"]]) {
+    const v = DATA.deciles[k].unreliable;
+    el("path", { d: v.map((y, i) => `${i ? "L" : "M"}${X(i)},${Y(y)}`).join(""), fill: "none", stroke: col, "stroke-width": 2 }, s);
+    v.forEach((y, i) => { el("circle", { cx: X(i), cy: Y(y), r: 4.5, fill: col, stroke: "var(--panel)", "stroke-width": 2 }, s);
+      const hit = el("circle", { cx: X(i), cy: Y(y), r: 12, fill: "transparent" }, s);
+      hover(hit, `<b>${lab}</b>, tenth ${i + 1}<br><span class="mono">${pct(y)} unreliable · mean Brier ${f3(DATA.deciles[k].brier[i])}</span>`); });
+  }
+}
+
+/* ---------- per-school AUROC dot plot ---------- */
+function dotRows(host, rows, keys, xmin, xmax, ref, fmt) {
+  const W = 420, rh = 26, m = { l: 66, r: 16, t: 8, b: 30 }, H = m.t + m.b + rows.length * rh, s = svg(W, H, host);
+  const X = (v) => m.l + (v - xmin) / (xmax - xmin) * (W - m.l - m.r);
+  for (let v = xmin; v <= xmax + 1e-9; v += (xmax - xmin) / 4) { el("line", { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, stroke: "var(--grid)" }, s); txt(s, X(v), H - m.b + 15, fmt(v), { "text-anchor": "middle", "font-family": "var(--f-mono)", "font-size": 10 }); }
+  if (ref) { el("line", { x1: X(ref.v), x2: X(ref.v), y1: m.t, y2: H - m.b, stroke: "var(--ink-3)", "stroke-dasharray": "3 3" }, s); txt(s, X(ref.v), H - 2, ref.label, { "text-anchor": "middle", "font-size": 10 }); }
+  rows.forEach((r, i) => {
+    const y = m.t + i * rh + rh / 2;
+    txt(s, m.l - 10, y + 4, r.label, { "text-anchor": "end", "font-family": "var(--f-mono)", "font-size": 10.5, fill: "var(--ink-2)" });
+    const vs = keys.map(k => r[k.key]);
+    el("line", { x1: X(Math.min(...vs)), x2: X(Math.max(...vs)), y1: y, y2: y, stroke: "var(--rule)", "stroke-width": 2 }, s);
+    keys.forEach(k => { el("circle", { cx: X(r[k.key]), cy: y, r: 5, fill: k.col, stroke: "var(--panel)", "stroke-width": 2 }, s); });
+    const hit = el("rect", { x: m.l, y: y - rh / 2, width: W - m.l - m.r, height: rh, fill: "transparent" }, s);
+    hover(hit, `<b>${r.label}</b><br><span class="mono">${keys.map(k => `${k.name} ${fmt(r[k.key])}`).join("<br>")}</span>`);
+  });
+}
+function drawAuroc() {
+  const rows = S.schools.map((sc, i) => ({ label: "#" + sc, e: S.D1_per_school.evidence[i], c: S.D1_per_school.confidence[i] }));
+  dotRows($("#c-auroc"), rows, [{ key: "c", col: "var(--confidence)", name: "confidence" }, { key: "e", col: "var(--evidence)", name: "evidence" }], 0.4, 0.8, { v: 0.5, label: "chance" }, f2);
+}
+function drawGate() {
+  const rows = S.schools.map((sc, i) => ({ label: "#" + sc, e: S.G.evidence.per_school[i].flag_new, c: S.G.confidence.per_school[i].flag_new }));
+  dotRows($("#c-gate"), rows, [{ key: "c", col: "var(--confidence)", name: "confidence flags" }, { key: "e", col: "var(--evidence)", name: "evidence flags" }], 0, 0.6, { v: 0.2, label: "target 20%" }, pct);
+}
+
+/* ---------- acting ---------- */
+function hbars(host, rows, ticks, fmt) {
+  const xmin = ticks[0], xmax = ticks[ticks.length - 1];
+  const W = 440, rh = 34, m = { l: 150, r: 52, t: 22, b: 30 }, H = m.t + m.b + rows.length * rh, s = svg(W, H, host);
+  const X = (v) => m.l + (v - xmin) / (xmax - xmin) * (W - m.l - m.r);
+  for (const v of ticks) { el("line", { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, stroke: "var(--grid)" }, s); txt(s, X(v), H - m.b + 15, fmt(v), { "text-anchor": "middle", "font-family": "var(--f-mono)", "font-size": 10 }); }
+  el("line", { x1: X(0), x2: X(0), y1: m.t, y2: H - m.b, stroke: "var(--ink-3)" }, s);
+  rows.forEach((r, i) => {
+    const y = m.t + i * rh + 8, h = rh - 16, x0 = X(Math.min(0, r.v)), x1 = X(Math.max(0, r.v));
+    txt(s, m.l - 10, y + h / 2 + 4, r.label, { "text-anchor": "end", "font-size": 11.5, fill: "var(--ink-2)" });
+    el("rect", { x: x0, y, width: Math.max(1, x1 - x0), height: h, fill: r.col, rx: 2 }, s);
+    if (r.ci) { el("line", { x1: X(r.ci[0]), x2: X(r.ci[1]), y1: y + h / 2, y2: y + h / 2, stroke: "var(--ink)", "stroke-width": 1.5 }, s); }
+    txt(s, W - 4, y + h / 2 + 4, fmt(r.v), { "text-anchor": "end", "font-family": "var(--f-mono)", "font-size": 10.5, fill: "var(--ink)", "font-weight": 600 });
+    const hit = el("rect", { x: m.l, y: y - 8, width: W - m.l - m.r, height: rh, fill: "transparent" }, s);
+    hover(hit, `<b>${r.label}</b><br><span class="mono">mean change ${fmt(r.v)}${r.ci ? `<br>95% CI ${fmt(r.ci[0])} to ${fmt(r.ci[1])}` : ""}${r.n ? `<br>n = ${r.n.toLocaleString()}` : ""}</span>`);
+  });
+}
+function drawAct() {
+  const k = (v) => (v * 1000).toFixed(1);
+  const fmt = (v) => { const s = k(v); return s === "-0.0" || s === "0.0" ? "0.0" : (v > 0 ? "+" : "") + s; };
+  hbars($("#c-act"), [
+    { label: "Random 20%", v: A.gain_random, ci: A.gain_random_ci, col: "var(--neutral)" },
+    { label: "Everyone", v: A.gain_all, col: "var(--neutral)" },
+    { label: "Flagged by confidence", v: A.gain_flagged_confidence, ci: A.gain_flagged_confidence_ci, col: "var(--confidence)", n: A.n_flagged_confidence },
+    { label: "Flagged by evidence", v: A.gain_flagged_evidence, ci: A.gain_flagged_evidence_ci, col: "var(--evidence)", n: A.n_flagged_evidence },
+  ], [-0.012, -0.008, -0.004, 0, 0.004], fmt);
+  const svgEl = $("#c-act svg"); txt(svgEl, 150, 12, "Brier change ×1000 (right = better)", { "font-size": 10 });
+  const sh = DATA.shrink, ws = Object.keys(sh).map(Number).sort();
+  hbars($("#c-shrink"), ws.map(w => ({ label: w === 0 ? "w = 0 (no action)" : `w = ${w} ${w === 1 ? "(full re-read)" : ""}`, v: sh[w] ?? sh[w.toFixed(1)], col: "var(--neutral)" })), [-0.004, -0.003, -0.002, -0.001, 0, 0.001], fmt);
+  txt($("#c-shrink svg"), 150, 12, "Shrink toward population prior, all learners", { "font-size": 10 });
+}
+
+/* ---------- four settings ---------- */
+function barsHTML(rows, max) {
+  return `<div class="bars">${rows.map(r => `<div class="bar-row"><span>${r.l}</span><span class="bar-track"><span class="bar-fill" style="left:0;width:${(r.v / max * 100).toFixed(1)}%;background:${r.c}"></span></span><span class="v">${r.t}</span></div>`).join("")}</div>`;
+}
+const SETTINGS = [
+  { title: "Knowing when a driver monitor is out of its depth", tags: ["Detection", "Decision", "thesis · J2"],
+    p: "A stress classifier (balanced accuracy 0.84 on WESAD) moved to unseen drivers. Its own confidence called that data more familiar; its discarded marginal log-evidence got it right. Ranking well is not gating well.",
+    viz: barsHTML([{ l: "Own confidence", v: 0.46, t: "0.36–0.46", c: "var(--confidence)" }, { l: "Log-evidence", v: 0.84, t: "0.77–0.84", c: "var(--evidence)" }], 1) + `<span class="small">AUROC for spotting unseen drivers (upper end of reported range drawn)</span>` },
+  { title: "Does a shift detector notice a new hospital?", tags: ["Detection", "J1"],
+    p: "Unsupervised competence monitors under-detect the shift when a heart-disease model moves between four hospital cohorts. Much of what tells the sites apart is which values are missing, not the values themselves.",
+    viz: `<span class="small">Four cardiovascular cohorts (UCI Heart Disease). Code and data provenance audit on Zenodo, doi.org/10.5281/zenodo.23205549.</span>` },
+  { title: "When benchmarks mislead", tags: ["Evaluation", "J3"],
+    p: "65 segmentation methods, 11 clinical datasets. Pooling old and new methods manufactures agreement between wound datasets. A benchmark only vouches for the methods it was tested on.",
+    viz: barsHTML([{ l: "Pooled", v: 0.82, t: "0.82", c: "var(--neutral)" }, { l: "Classical only", v: 0.35, t: "0.35", c: "var(--neutral)" }, { l: "Modern only", v: 0.21, t: "0.21", c: "var(--neutral)" }], 1) + `<span class="small">Agreement across four wound datasets (rank correlation)</span>` },
+  { title: "When a robot's prior is wrong", tags: ["Decision", "C1 · IEEE ICCIT 2026"],
+    p: "Three robots search a collapsed building guided by a shared belief of where survivors are. The belief helps in open space but misleads in rubble, because it spreads through walls; a geodesic version partly corrects it.",
+    viz: `<span class="small">ROS 2 Humble, Gazebo Fortress. Effect depends on the environment.</span>` },
+  { title: "Does the tutor know when it is out of its depth?", tags: ["Detection", "Decision", "this pilot"], next: true,
+    p: "The same question for a learner model. Evidence beats confidence again, thresholds drift again, and re-reading old answers does not help. The next step is a tutor that asks the learner.",
+    viz: barsHTML([{ l: "Own confidence", v: d1.confidence.auroc, t: f2(d1.confidence.auroc), c: "var(--confidence)" }, { l: "Prefix evidence", v: d1.evidence.auroc, t: f2(d1.evidence.auroc), c: "var(--evidence)" }], 1) + `<span class="small">AUROC for spotting unreliable learner sequences in new schools</span>` },
+];
+$("#settings").innerHTML = SETTINGS.map(x => `<article class="setting ${x.next ? "next" : ""}"><div class="body"><div class="meta">${x.tags.map(t => `<span class="chip">${t}</span>`).join("")}</div><h3>${x.title}</h3><p>${x.p}</p></div><div>${x.viz}</div></article>`).join("");
+
+/* ---------- method ---------- */
+const MD = [
+  ["Data", `ASSISTments 2009–2010 skill-builder, original problems only. ${S.skills} most-practised skills, ${S.n_sequences.toLocaleString()} learner–skill sequences of at least 8 answers, ${S.n_learners.toLocaleString()} learners.`],
+  ["Tutor model", "Bayesian Knowledge Tracing per skill (prior, learn, guess, slip), fitted by maximum likelihood."],
+  ["Protocol", `Leave-one-school-out over the ${S.n_schools} largest schools. For each held-out school, BKT is fitted on the other schools; 15% of their learners are held back as unseen-but-familiar learners (half used to set thresholds).`],
+  ["Prefix and horizon", `The tutor reads the first ${DATA.K} answers; reliability is judged on the next ${DATA.H}.`],
+  ["Unreliable", "Future Brier score above the 75th percentile of familiar learners in the same fold."],
+  ["Scores", "Confidence: |P(next correct) − 0.5| × 2. Evidence: mean log-likelihood the tutor assigned to the prefix answers. Low = flag."],
+  ["Action", "Re-read the learner: per-learner prior P(L₀) fitted on the prefix, other parameters fixed. Shrinkage check blends it with the population prior."],
+  ["Uncertainty", "95% CIs from 500 bootstrap resamples of learners."],
+];
+$("#mdl").innerHTML = MD.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
+$("#tbl").innerHTML = `<thead><tr><th>Held-out school</th><th class="n">AUROC evidence</th><th class="n">AUROC confidence</th><th class="n">Flag rate evidence</th><th class="n">Flag rate confidence</th></tr></thead><tbody>` +
+  S.schools.map((sc, i) => `<tr><td class="mono">#${sc}</td><td class="n">${f3(S.D1_per_school.evidence[i])}</td><td class="n">${f3(S.D1_per_school.confidence[i])}</td><td class="n">${pct(S.G.evidence.per_school[i].flag_new)}</td><td class="n">${pct(S.G.confidence.per_school[i].flag_new)}</td></tr>`).join("") + `</tbody>`;
+$("#limits").innerHTML = [
+  "The tutor never actually asks a learner anything. ASSISTments has no self-reports, so the 'ask the learner' step is the proposed next study, not a result.",
+  `Evidence beats confidence pooled across schools, but school by school it wins in ${S.D1_per_school.evidence.filter((v, i) => v > S.D1_per_school.confidence[i]).length} of ${S.n_schools}. The effect is modest.`,
+  "BKT is a simple tutor model. Deep knowledge tracing models may behave differently.",
+  "Schools are a coarse unit of shift; classes, teachers and time of year are not separated here.",
+  "Some misses are not detectable from the first five answers at all: the learner's pattern changes later.",
+].map(s => `<li>${s}</li>`).join("");
+
+/* ---------- routing ---------- */
+const VIEWS = ["pilot", "four-settings", "method"];
+function route() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "pilot";
+  VIEWS.forEach(n => { $("#v-" + n).hidden = n !== v; });
+  document.querySelectorAll("nav.tabs a").forEach(a => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + v) || a.setAttribute("aria-current", a.getAttribute("href") === "#" + v ? "page" : ""));
+  document.querySelectorAll("nav.tabs a").forEach(a => { if (a.getAttribute("href") === "#" + v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+}
+addEventListener("hashchange", route); route();
+drawLearner(); drawDeciles(); drawAuroc(); drawGate(); drawAct();
+</script>
+
+</body>
+</html>

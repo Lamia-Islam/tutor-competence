@@ -1,0 +1,450 @@
+<title>Out of Its Depth</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Does an adaptive tutor know when its reading of a learner is unreliable? A leave-one-school-out pilot on ASSISTments, plus four earlier studies asking the same question.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single reading column with full-width figure panels; three views switched by hash tabs. */
+:root {
+  --bg: #f7f8fa; --panel: #ffffff; --ink: #11161d; --ink-2: #4a5462; --ink-3: #7a8494;
+  --rule: #e2e6ec; --grid: #edf0f4;
+  --evidence: #2a78d6; --confidence: #eb6834; --neutral: #8a94a3;
+  --warn: #b26b00; --warn-bg: #fff3df; --good: #1a7f37; --bad: #c62f2f;
+  --correct: #11161d; --wrong-ring: #11161d; --prefix: #eef2f8;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1318; --panel: #171c23; --ink: #eef1f5; --ink-2: #b4bcc8; --ink-3: #8a93a1;
+  --rule: #2a313b; --grid: #222830; --evidence: #4a92ea; --confidence: #e8743f; --neutral: #8a94a3;
+  --warn: #f0b04a; --warn-bg: #3a2a10; --good: #4cc26a; --bad: #ef6b6b;
+  --correct: #eef1f5; --wrong-ring: #eef1f5; --prefix: #1e2630; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1318; --panel: #171c23; --ink: #eef1f5; --ink-2: #b4bcc8; --ink-3: #8a93a1;
+  --rule: #2a313b; --grid: #222830; --evidence: #4a92ea; --confidence: #e8743f; --neutral: #8a94a3;
+  --warn: #f0b04a; --warn-bg: #3a2a10; --good: #4cc26a; --bad: #ef6b6b;
+  --correct: #eef1f5; --wrong-ring: #eef1f5; --prefix: #1e2630; color-scheme: dark }
+
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--f-body); margin: 0 }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.15 }
+h1 { font-size: clamp(30px, 5.4vw, 48px); letter-spacing: -0.02em; font-weight: 700 }
+h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em }
+h3 { font-size: 16px; font-weight: 600 }
+p { margin: 0; max-width: 68ch }
+.muted { color: var(--ink-2) }
+.small { font-size: 13px; color: var(--ink-3) }
+.eyebrow { font: 500 12px/1.4 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3) }
+.mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums }
+a { color: var(--evidence) }
+a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--evidence); outline-offset: 2px }
+
+header.top { display: grid; gap: 14px; padding-bottom: 22px; border-bottom: 1px solid var(--rule) }
+.byline { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2) }
+nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px }
+nav.tabs a { text-decoration: none; color: var(--ink-2); font: 500 14px var(--f-body); padding: 7px 12px; border-radius: 6px; border: 1px solid transparent }
+nav.tabs a[aria-current="page"] { color: var(--ink); background: var(--panel); border-color: var(--rule) }
+nav.tabs a:hover { color: var(--ink) }
+
+section.view { display: grid; gap: 36px; padding-top: 30px }
+.lede { font-size: 17px; line-height: 1.6; color: var(--ink-2); max-width: 66ch }
+.lede b { color: var(--ink); font-weight: 600 }
+
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px }
+.finding { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 16px; display: grid; gap: 6px; align-content: start; min-width: 0 }
+.finding .tag { font: 500 11px var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3) }
+.finding .num { font: 600 26px/1.1 var(--f-display); font-variant-numeric: tabular-nums }
+.finding .num small { font-size: 14px; color: var(--ink-3); font-weight: 500 }
+.finding p { font-size: 13.5px; color: var(--ink-2) }
+.vs-e { color: var(--evidence) } .vs-c { color: var(--confidence) }
+
+.fig { display: grid; gap: 12px; min-width: 0 }
+.fig-head { display: grid; gap: 4px }
+.panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 16px; min-width: 0 }
+.chart { width: 100%; overflow-x: auto }
+.chart svg { display: block; width: 100%; height: auto; min-width: 520px }
+.chart.narrow svg { min-width: 0 }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--ink-2); align-items: center }
+.key { display: inline-flex; align-items: center; gap: 6px }
+.sw { width: 12px; height: 3px; border-radius: 2px; display: inline-block }
+.sw.dot { width: 9px; height: 9px; border-radius: 50% }
+.sw.ring { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--ink); background: transparent }
+.sw.dash { background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px); height: 2px }
+.caption { font-size: 13.5px; color: var(--ink-2); max-width: 72ch }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px }
+
+.picker { display: flex; flex-wrap: wrap; gap: 6px }
+.picker button { font: 500 12.5px var(--f-mono); padding: 6px 10px; border-radius: 6px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink-2); cursor: pointer }
+.picker button[aria-pressed="true"] { border-color: var(--ink); color: var(--ink) }
+.picker button .pip { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: var(--neutral) }
+.picker button .pip.fl { background: var(--warn) }
+.learner-meta { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: var(--ink-2) }
+.learner-meta b { color: var(--ink); font-weight: 600 }
+.chip { display: inline-flex; align-items: center; gap: 5px; font: 500 11.5px var(--f-mono); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-2) }
+.chip.flag { background: var(--warn-bg); color: var(--warn); border-color: transparent }
+.chip.flag::before { content: "▲"; font-size: 8px }
+.chip.ok::before { content: "●"; font-size: 8px; color: var(--neutral) }
+
+.tip { position: fixed; pointer-events: none; background: var(--panel); color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; padding: 6px 9px; font: 12px/1.45 var(--f-body); box-shadow: 0 4px 16px rgba(0,0,0,.12); z-index: 20; max-width: 260px }
+.tip .mono { font-size: 11.5px }
+
+/* four settings */
+.settings { display: grid; gap: 14px }
+.setting { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 18px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: center }
+.setting.next { border-style: dashed }
+.setting .meta { display: flex; flex-wrap: wrap; gap: 6px }
+.setting .body { display: grid; gap: 8px; min-width: 0 }
+.setting p { font-size: 14px; color: var(--ink-2) }
+@media (max-width: 720px) { .setting { grid-template-columns: minmax(0, 1fr) } }
+.bars { display: grid; gap: 8px; font-size: 12.5px }
+.bar-row { display: grid; grid-template-columns: 130px 1fr 52px; gap: 8px; align-items: center }
+.bar-track { height: 10px; background: var(--grid); border-radius: 0 4px 4px 0; position: relative }
+.bar-fill { position: absolute; top: 0; bottom: 0; border-radius: 0 4px 4px 0 }
+.bar-row .v { font-family: var(--f-mono); text-align: right; font-variant-numeric: tabular-nums }
+
+.method { display: grid; gap: 22px }
+.method dl { display: grid; grid-template-columns: 170px minmax(0,1fr); gap: 10px 18px; margin: 0 }
+.method dt { font-weight: 600; font-size: 14px }
+.method dd { margin: 0; color: var(--ink-2); font-size: 14px }
+@media (max-width: 600px) { .method dl { grid-template-columns: minmax(0,1fr) } .method dd { margin-bottom: 8px } }
+pre { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font: 12.5px/1.6 var(--f-mono); margin: 0 }
+table.t { border-collapse: collapse; font-size: 13px; width: 100% }
+table.t th, table.t td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule) }
+table.t td.n, table.t th.n { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums }
+.tbl { overflow-x: auto }
+footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ink-3); display: grid; gap: 6px }
+@media (prefers-reduced-motion: no-preference) { .picker button, nav.tabs a { transition: border-color .15s, color .15s } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">Lamia Islam · research pilot · ASSISTments 2009–10</span>
+    <h1>Does the tutor know when it is out of its depth?</h1>
+    <p class="lede">An adaptive tutor keeps a running guess of what each learner knows. I tested whether it can tell, from a learner's first five answers, when that guess is about to go wrong, using <b id="h-learners"></b> real learners and holding out one school at a time.</p>
+    <nav class="tabs" aria-label="Views">
+      <a href="#pilot">The pilot</a>
+      <a href="#four-settings">One question, four settings</a>
+      <a href="#method">Method and limits</a>
+    </nav>
+  </header>
+
+  <!-- PILOT -->
+  <section class="view" id="v-pilot" aria-labelledby="t-pilot">
+    <h2 id="t-pilot" hidden>The pilot</h2>
+    <div class="findings" id="findings"></div>
+
+    <div class="fig">
+      <div class="fig-head">
+        <span class="eyebrow">Real learners from schools the tutor never saw</span>
+        <h2>What the tutor sees, and what it misses</h2>
+        <p class="caption">Each dot is one answer. The tutor reads the first five (shaded), then predicts the next ten. The two competence scores are computed from the shaded part only. Pick a learner.</p>
+      </div>
+      <div class="panel" style="display:grid;gap:12px">
+        <div class="picker" id="picker" role="group" aria-label="Choose a learner"></div>
+        <div class="learner-meta" id="lmeta"></div>
+        <div class="chart" id="c-learner"></div>
+        <div class="legend">
+          <span class="key"><span class="sw dot" style="background:var(--correct)"></span>correct</span>
+          <span class="key"><span class="sw ring"></span>wrong</span>
+          <span class="key" style="color:var(--ink-2)"><span class="sw" style="background:var(--ink-2)"></span>tutor's P(correct), population prior</span>
+          <span class="key" style="color:var(--confidence)"><span class="sw dash"></span>after re-reading this learner's prior</span>
+        </div>
+        <p class="caption" id="lnote"></p>
+      </div>
+    </div>
+
+    <div class="fig">
+      <div class="fig-head">
+        <span class="eyebrow">D1 · Detection</span>
+        <h2>Both scores point at the right learners; evidence separates the extremes better</h2>
+        <p class="caption">Learner–skill sequences in the held-out schools, sorted into tenths by each score (left = lowest). The y-axis is the share whose next ten predictions turned out unreliable (future Brier score above the in-distribution 75th percentile).</p>
+      </div>
+      <div class="panel">
+        <div class="legend" style="margin-bottom:6px">
+          <span class="key" style="color:var(--evidence)"><span class="sw" style="background:var(--evidence)"></span>Prefix evidence</span>
+          <span class="key" style="color:var(--confidence)"><span class="sw" style="background:var(--confidence)"></span>Model's own confidence</span>
+        </div>
+        <div class="chart" id="c-deciles"></div>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="fig">
+        <div class="fig-head">
+          <span class="eyebrow">D1 · per school</span>
+          <h3>AUROC for flagging unreliable sequences</h3>
+          <p class="caption">One row per held-out school. 0.5 is chance.</p>
+        </div>
+        <div class="panel"><div class="legend" style="margin-bottom:4px"><span class="key"><span class="sw dot" style="background:var(--evidence)"></span>evidence</span><span class="key"><span class="sw dot" style="background:var(--confidence)"></span>confidence</span></div><div class="chart narrow" id="c-auroc"></div></div>
+      </div>
+      <div class="fig">
+        <div class="fig-head">
+          <span class="eyebrow">G · Gating</span>
+          <h3>A 20% flag rate set on familiar learners does not stay 20%</h3>
+          <p class="caption">Threshold fixed on in-distribution learners, then applied to each new school.</p>
+        </div>
+        <div class="panel"><div class="legend" style="margin-bottom:4px"><span class="key"><span class="sw dot" style="background:var(--evidence)"></span>evidence</span><span class="key"><span class="sw dot" style="background:var(--confidence)"></span>confidence</span></div><div class="chart narrow" id="c-gate"></div></div>
+      </div>
+    </div>
+
+    <div class="fig">
+      <div class="fig-head">
+        <span class="eyebrow">A · Acting</span>
+        <h2>Re-reading the same answers does not fix the reading</h2>
+        <p class="caption">When flagged, the tutor refits this learner's starting knowledge from the five answers it already has. Bars show the change in future Brier score (right is better). It helps three learners in four by a little and hurts the rest by a lot, and it hurts flagged learners most. The information to fix the reading is not in the answers the tutor already has. It has to ask for new information.</p>
+      </div>
+      <div class="two">
+        <div class="panel"><div class="chart narrow" id="c-act"></div></div>
+        <div class="panel"><div class="chart narrow" id="c-shrink"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOUR SETTINGS -->
+  <section class="view" id="v-four-settings" aria-labelledby="t-four" hidden>
+    <div class="fig-head">
+      <h2 id="t-four">One question, four settings</h2>
+      <p class="lede">Every project I have worked on ended with a system confident in the wrong place. The numbers below are from those papers; the last row is the pilot on this page.</p>
+    </div>
+    <div class="settings" id="settings"></div>
+  </section>
+
+  <!-- METHOD -->
+  <section class="view" id="v-method" aria-labelledby="t-method" hidden>
+    <div class="method">
+      <h2 id="t-method">Method and limits</h2>
+      <dl id="mdl"></dl>
+      <div class="fig">
+        <h3>Per-school results</h3>
+        <div class="tbl"><table class="t" id="tbl"></table></div>
+      </div>
+      <div class="fig">
+        <h3>Reproduce</h3>
+        <pre>pip install numpy pandas scipy scikit-learn
+python src/run_experiment.py   # ~2 min, writes results/
+python src/analyse.py          # summary.json + docs/data.json
+python src/shrinkage_check.py
+python src/build_site.py       # writes docs/index.html</pre>
+      </div>
+      <div class="fig">
+        <h3>What this pilot does not show</h3>
+        <ul class="caption" id="limits" style="padding-left:18px;margin:0;display:grid;gap:6px"></ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Lamia Islam · B.Sc. ICE, PUST · interests: adaptive learning systems, learner modelling, evaluation validity</span>
+    <span>Data: ASSISTments 2009–2010 skill-builder (public). Every number on this page is generated by the code in this repository.</span>
+  </footer>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+const DATA = /*DATA*/null;
+const S = DATA.summary, A = S.A;
+const $ = (s) => document.querySelector(s);
+const f2 = (x) => x.toFixed(2), f3 = (x) => x.toFixed(3), pct = (x) => Math.round(x * 100) + "%";
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function svg(w, h, host) { host.innerHTML = ""; return el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img" }, host); }
+function txt(p, x, y, s, a = {}) { const t = el("text", Object.assign({ x, y, "font-size": 11, fill: "var(--ink-3)", "font-family": "var(--f-body)" }, a), p); t.textContent = s; return t; }
+const tip = $("#tip");
+function hover(node, html) {
+  node.style.cursor = "default";
+  node.addEventListener("pointermove", (e) => { tip.innerHTML = html; tip.hidden = false;
+    const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8); tip.style.left = x + "px"; tip.style.top = (e.clientY + 14) + "px"; });
+  node.addEventListener("pointerleave", () => tip.hidden = true);
+}
+$("#h-learners").textContent = S.n_learners.toLocaleString();
+
+/* ---------- findings ---------- */
+const d1 = S.D1, g = S.G;
+const flagNew = S.G.evidence.per_school.map(p => p.flag_new);
+const findings = [
+  { tag: "Detection, new schools", num: `<span class="vs-e">${f2(d1.evidence.auroc)}</span> <small>vs</small> <span class="vs-c">${f2(d1.confidence.auroc)}</span>`,
+    p: `AUROC of prefix evidence vs the model's own confidence for spotting learners it will mispredict. 95% CIs ${f2(d1.evidence.ci[0])}–${f2(d1.evidence.ci[1])} and ${f2(d1.confidence.ci[0])}–${f2(d1.confidence.ci[1])}.` },
+  { tag: "Moving schools", num: `<span class="vs-c">${f2(d1.confidence.auroc_in_dist)}→${f2(d1.confidence.auroc)}</span>`,
+    p: `Confidence works on familiar learners but loses ground in a new school. Evidence holds (${f2(d1.evidence.auroc_in_dist)}→${f2(d1.evidence.auroc)}).` },
+  { tag: "Shift detection", num: `${f2(S.D2.evidence.auroc)} <small>/</small> ${f2(S.D2.confidence.auroc)}`,
+    p: `Neither score can tell a new school's learners apart, and it does not need to: the school is not the problem, individual learners are.` },
+  { tag: "Gating", num: `${pct(Math.min(...flagNew))}–${pct(Math.max(...flagNew))}`,
+    p: `Realised flag rate across new schools for a threshold set to flag 20% of familiar learners.` },
+];
+$("#findings").innerHTML = findings.map(x => `<div class="finding"><span class="tag">${x.tag}</span><span class="num">${x.num}</span><p>${x.p}</p></div>`).join("");
+
+/* ---------- learner explorer ---------- */
+const EX = DATA.examples, K = DATA.K;
+let cur = 0;
+function drawLearner() {
+  const e = EX[cur], n = e.x.length, W = 760, H = 250, m = { l: 44, r: 16, t: 14, b: 34 };
+  const host = $("#c-learner"), s = svg(W, H, host);
+  const X = (i) => m.l + (i + 0.5) * (W - m.l - m.r) / n, Y = (v) => m.t + (1 - v) * (H - m.t - m.b);
+  el("rect", { x: m.l, y: m.t, width: X(K - 1) - m.l + (W - m.l - m.r) / n / 2, height: H - m.t - m.b, fill: "var(--prefix)" }, s);
+  txt(s, m.l + 6, m.t + 14, "read by tutor", { "font-size": 10.5 });
+  txt(s, X(K) - 4, m.t + 14, "predicted →", { "font-size": 10.5 });
+  for (const v of [0, .25, .5, .75, 1]) { el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: "var(--grid)" }, s); txt(s, m.l - 8, Y(v) + 4, v.toFixed(2), { "text-anchor": "end", "font-family": "var(--f-mono)", "font-size": 10 }); }
+  for (let i = 0; i < n; i++) txt(s, X(i), H - m.b + 16, i + 1, { "text-anchor": "middle", "font-family": "var(--f-mono)", "font-size": 10 });
+  txt(s, (m.l + W - m.r) / 2, H - 4, "answer number", { "text-anchor": "middle" });
+  const line = (arr, from, stroke, dash) => el("path", { d: arr.map((v, i) => i < from ? "" : `${i === from ? "M" : "L"}${X(i)},${Y(v)}`).join(""), fill: "none", stroke, "stroke-width": 2, "stroke-dasharray": dash || "none", "stroke-linejoin": "round" }, s);
+  line(e.p, 0, "var(--ink-2)");
+  line(e.pa, K, "var(--confidence)", "5 4");
+  e.x.forEach((v, i) => {
+    const c = el("circle", { cx: X(i), cy: Y(v), r: 5, fill: v ? "var(--correct)" : "var(--panel)", stroke: "var(--wrong-ring)", "stroke-width": 2 }, s);
+    const hit = el("rect", { x: X(i) - (W - m.l - m.r) / n / 2, y: m.t, width: (W - m.l - m.r) / n, height: H - m.t - m.b, fill: "transparent" }, s);
+    hover(hit, `<b>Answer ${i + 1}</b> · ${v ? "correct" : "wrong"}<br><span class="mono">tutor P(correct) ${f2(e.p[i])}${i >= K ? `<br>re-read ${f2(e.pa[i])}` : ""}<br>P(knows skill) after ${f2(e.L[i])}</span>`);
+  });
+  $("#lmeta").innerHTML = `<span>Skill <b>${e.skill}</b></span><span>Held-out school <b class="mono">#${e.school}</b></span>
+    <span>Evidence <b class="mono">${f2(e.evidence)}</b> <span class="chip ${e.flag_evidence ? "flag" : "ok"}">${e.flag_evidence ? "flagged" : "not flagged"}</span></span>
+    <span>Confidence <b class="mono">${f2(e.confidence)}</b> <span class="chip ${e.flag_confidence ? "flag" : "ok"}">${e.flag_confidence ? "flagged" : "not flagged"}</span></span>
+    <span>Future Brier <b class="mono">${f3(e.brier)}</b> → re-read <b class="mono">${f3(e.brier_adapt)}</b></span>`;
+  $("#lnote").textContent = {
+    "evidence caught it, confidence did not": "The tutor was confident about the next answer, but its predictions had already fit this learner's first answers badly. Evidence flagged it; confidence did not.",
+    "both flagged": "Both scores flagged this learner.",
+    "not flagged, tutor read the learner well": "Neither score flagged this learner, and the predictions held up.",
+    "missed: unreliable but not flagged": "A miss. The first five answers looked ordinary, then the learner's pattern changed. No score computed on the prefix could see this coming.",
+  }[e.kind];
+  document.querySelectorAll("#picker button").forEach((b, i) => b.setAttribute("aria-pressed", i === cur));
+}
+$("#picker").innerHTML = EX.map((e, i) => `<button type="button" title="${e.kind}"><span class="pip ${e.flag_evidence ? "fl" : ""}"></span>${e.id} · ${e.kind.split(",")[0].replace(":", "")}</button>`).join("");
+document.querySelectorAll("#picker button").forEach((b, i) => b.addEventListener("click", () => { cur = i; drawLearner(); }));
+
+/* ---------- deciles ---------- */
+function drawDeciles() {
+  const W = 760, H = 250, m = { l: 48, r: 16, t: 12, b: 38 }, s = svg(W, H, $("#c-deciles"));
+  const all = [...DATA.deciles.evidence.unreliable, ...DATA.deciles.confidence.unreliable];
+  const ymax = Math.ceil(Math.max(...all) * 10) / 10;
+  const X = (i) => m.l + i * (W - m.l - m.r) / 9, Y = (v) => m.t + (1 - v / ymax) * (H - m.t - m.b);
+  for (let v = 0; v <= ymax + 1e-9; v += 0.1) { el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: "var(--grid)" }, s); txt(s, m.l - 8, Y(v) + 4, pct(v), { "text-anchor": "end", "font-family": "var(--f-mono)", "font-size": 10 }); }
+  for (let i = 0; i < 10; i++) txt(s, X(i), H - m.b + 16, i + 1, { "text-anchor": "middle", "font-family": "var(--f-mono)", "font-size": 10 });
+  txt(s, m.l, H - 4, "← lowest score (tutor least sure)", {});
+  txt(s, W - m.r, H - 4, "highest score →", { "text-anchor": "end" });
+  el("line", { x1: m.l, x2: W - m.r, y1: Y(S.unreliable_rate.new_school), y2: Y(S.unreliable_rate.new_school), stroke: "var(--neutral)", "stroke-dasharray": "3 4" }, s);
+  txt(s, W - m.r, Y(S.unreliable_rate.new_school) - 6, `base rate ${pct(S.unreliable_rate.new_school)}`, { "text-anchor": "end", "font-size": 10.5 });
+  for (const [k, col, lab] of [["confidence", "var(--confidence)", "Confidence"], ["evidence", "var(--evidence)", "Evidence"]]) {
+    const v = DATA.deciles[k].unreliable;
+    el("path", { d: v.map((y, i) => `${i ? "L" : "M"}${X(i)},${Y(y)}`).join(""), fill: "none", stroke: col, "stroke-width": 2 }, s);
+    v.forEach((y, i) => { el("circle", { cx: X(i), cy: Y(y), r: 4.5, fill: col, stroke: "var(--panel)", "stroke-width": 2 }, s);
+      const hit = el("circle", { cx: X(i), cy: Y(y), r: 12, fill: "transparent" }, s);
+      hover(hit, `<b>${lab}</b>, tenth ${i + 1}<br><span class="mono">${pct(y)} unreliable · mean Brier ${f3(DATA.deciles[k].brier[i])}</span>`); });
+  }
+}
+
+/* ---------- per-school AUROC dot plot ---------- */
+function dotRows(host, rows, keys, xmin, xmax, ref, fmt) {
+  const W = 420, rh = 26, m = { l: 66, r: 16, t: 8, b: 30 }, H = m.t + m.b + rows.length * rh, s = svg(W, H, host);
+  const X = (v) => m.l + (v - xmin) / (xmax - xmin) * (W - m.l - m.r);
+  for (let v = xmin; v <= xmax + 1e-9; v += (xmax - xmin) / 4) { el("line", { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, stroke: "var(--grid)" }, s); txt(s, X(v), H - m.b + 15, fmt(v), { "text-anchor": "middle", "font-family": "var(--f-mono)", "font-size": 10 }); }
+  if (ref) { el("line", { x1: X(ref.v), x2: X(ref.v), y1: m.t, y2: H - m.b, stroke: "var(--ink-3)", "stroke-dasharray": "3 3" }, s); txt(s, X(ref.v), H - 2, ref.label, { "text-anchor": "middle", "font-size": 10 }); }
+  rows.forEach((r, i) => {
+    const y = m.t + i * rh + rh / 2;
+    txt(s, m.l - 10, y + 4, r.label, { "text-anchor": "end", "font-family": "var(--f-mono)", "font-size": 10.5, fill: "var(--ink-2)" });
+    const vs = keys.map(k => r[k.key]);
+    el("line", { x1: X(Math.min(...vs)), x2: X(Math.max(...vs)), y1: y, y2: y, stroke: "var(--rule)", "stroke-width": 2 }, s);
+    keys.forEach(k => { el("circle", { cx: X(r[k.key]), cy: y, r: 5, fill: k.col, stroke: "var(--panel)", "stroke-width": 2 }, s); });
+    const hit = el("rect", { x: m.l, y: y - rh / 2, width: W - m.l - m.r, height: rh, fill: "transparent" }, s);
+    hover(hit, `<b>${r.label}</b><br><span class="mono">${keys.map(k => `${k.name} ${fmt(r[k.key])}`).join("<br>")}</span>`);
+  });
+}
+function drawAuroc() {
+  const rows = S.schools.map((sc, i) => ({ label: "#" + sc, e: S.D1_per_school.evidence[i], c: S.D1_per_school.confidence[i] }));
+  dotRows($("#c-auroc"), rows, [{ key: "c", col: "var(--confidence)", name: "confidence" }, { key: "e", col: "var(--evidence)", name: "evidence" }], 0.4, 0.8, { v: 0.5, label: "chance" }, f2);
+}
+function drawGate() {
+  const rows = S.schools.map((sc, i) => ({ label: "#" + sc, e: S.G.evidence.per_school[i].flag_new, c: S.G.confidence.per_school[i].flag_new }));
+  dotRows($("#c-gate"), rows, [{ key: "c", col: "var(--confidence)", name: "confidence flags" }, { key: "e", col: "var(--evidence)", name: "evidence flags" }], 0, 0.6, { v: 0.2, label: "target 20%" }, pct);
+}
+
+/* ---------- acting ---------- */
+function hbars(host, rows, ticks, fmt) {
+  const xmin = ticks[0], xmax = ticks[ticks.length - 1];
+  const W = 440, rh = 34, m = { l: 150, r: 52, t: 22, b: 30 }, H = m.t + m.b + rows.length * rh, s = svg(W, H, host);
+  const X = (v) => m.l + (v - xmin) / (xmax - xmin) * (W - m.l - m.r);
+  for (const v of ticks) { el("line", { x1: X(v), x2: X(v), y1: m.t, y2: H - m.b, stroke: "var(--grid)" }, s); txt(s, X(v), H - m.b + 15, fmt(v), { "text-anchor": "middle", "font-family": "var(--f-mono)", "font-size": 10 }); }
+  el("line", { x1: X(0), x2: X(0), y1: m.t, y2: H - m.b, stroke: "var(--ink-3)" }, s);
+  rows.forEach((r, i) => {
+    const y = m.t + i * rh + 8, h = rh - 16, x0 = X(Math.min(0, r.v)), x1 = X(Math.max(0, r.v));
+    txt(s, m.l - 10, y + h / 2 + 4, r.label, { "text-anchor": "end", "font-size": 11.5, fill: "var(--ink-2)" });
+    el("rect", { x: x0, y, width: Math.max(1, x1 - x0), height: h, fill: r.col, rx: 2 }, s);
+    if (r.ci) { el("line", { x1: X(r.ci[0]), x2: X(r.ci[1]), y1: y + h / 2, y2: y + h / 2, stroke: "var(--ink)", "stroke-width": 1.5 }, s); }
+    txt(s, W - 4, y + h / 2 + 4, fmt(r.v), { "text-anchor": "end", "font-family": "var(--f-mono)", "font-size": 10.5, fill: "var(--ink)", "font-weight": 600 });
+    const hit = el("rect", { x: m.l, y: y - 8, width: W - m.l - m.r, height: rh, fill: "transparent" }, s);
+    hover(hit, `<b>${r.label}</b><br><span class="mono">mean change ${fmt(r.v)}${r.ci ? `<br>95% CI ${fmt(r.ci[0])} to ${fmt(r.ci[1])}` : ""}${r.n ? `<br>n = ${r.n.toLocaleString()}` : ""}</span>`);
+  });
+}
+function drawAct() {
+  const k = (v) => (v * 1000).toFixed(1);
+  const fmt = (v) => { const s = k(v); return s === "-0.0" || s === "0.0" ? "0.0" : (v > 0 ? "+" : "") + s; };
+  hbars($("#c-act"), [
+    { label: "Random 20%", v: A.gain_random, ci: A.gain_random_ci, col: "var(--neutral)" },
+    { label: "Everyone", v: A.gain_all, col: "var(--neutral)" },
+    { label: "Flagged by confidence", v: A.gain_flagged_confidence, ci: A.gain_flagged_confidence_ci, col: "var(--confidence)", n: A.n_flagged_confidence },
+    { label: "Flagged by evidence", v: A.gain_flagged_evidence, ci: A.gain_flagged_evidence_ci, col: "var(--evidence)", n: A.n_flagged_evidence },
+  ], [-0.012, -0.008, -0.004, 0, 0.004], fmt);
+  const svgEl = $("#c-act svg"); txt(svgEl, 150, 12, "Brier change ×1000 (right = better)", { "font-size": 10 });
+  const sh = DATA.shrink, ws = Object.keys(sh).map(Number).sort();
+  hbars($("#c-shrink"), ws.map(w => ({ label: w === 0 ? "w = 0 (no action)" : `w = ${w} ${w === 1 ? "(full re-read)" : ""}`, v: sh[w] ?? sh[w.toFixed(1)], col: "var(--neutral)" })), [-0.004, -0.003, -0.002, -0.001, 0, 0.001], fmt);
+  txt($("#c-shrink svg"), 150, 12, "Shrink toward population prior, all learners", { "font-size": 10 });
+}
+
+/* ---------- four settings ---------- */
+function barsHTML(rows, max) {
+  return `<div class="bars">${rows.map(r => `<div class="bar-row"><span>${r.l}</span><span class="bar-track"><span class="bar-fill" style="left:0;width:${(r.v / max * 100).toFixed(1)}%;background:${r.c}"></span></span><span class="v">${r.t}</span></div>`).join("")}</div>`;
+}
+const SETTINGS = [
+  { title: "Knowing when a driver monitor is out of its depth", tags: ["Detection", "Decision", "thesis · J2"],
+    p: "A stress classifier (balanced accuracy 0.84 on WESAD) moved to unseen drivers. Its own confidence called that data more familiar; its discarded marginal log-evidence got it right. Ranking well is not gating well.",
+    viz: barsHTML([{ l: "Own confidence", v: 0.46, t: "0.36–0.46", c: "var(--confidence)" }, { l: "Log-evidence", v: 0.84, t: "0.77–0.84", c: "var(--evidence)" }], 1) + `<span class="small">AUROC for spotting unseen drivers (upper end of reported range drawn)</span>` },
+  { title: "Does a shift detector notice a new hospital?", tags: ["Detection", "J1"],
+    p: "Unsupervised competence monitors under-detect the shift when a heart-disease model moves between four hospital cohorts. Much of what tells the sites apart is which values are missing, not the values themselves.",
+    viz: `<span class="small">Four cardiovascular cohorts (UCI Heart Disease). Code and data provenance audit on Zenodo, doi.org/10.5281/zenodo.23205549.</span>` },
+  { title: "When benchmarks mislead", tags: ["Evaluation", "J3"],
+    p: "65 segmentation methods, 11 clinical datasets. Pooling old and new methods manufactures agreement between wound datasets. A benchmark only vouches for the methods it was tested on.",
+    viz: barsHTML([{ l: "Pooled", v: 0.82, t: "0.82", c: "var(--neutral)" }, { l: "Classical only", v: 0.35, t: "0.35", c: "var(--neutral)" }, { l: "Modern only", v: 0.21, t: "0.21", c: "var(--neutral)" }], 1) + `<span class="small">Agreement across four wound datasets (rank correlation)</span>` },
+  { title: "When a robot's prior is wrong", tags: ["Decision", "C1 · IEEE ICCIT 2026"],
+    p: "Three robots search a collapsed building guided by a shared belief of where survivors are. The belief helps in open space but misleads in rubble, because it spreads through walls; a geodesic version partly corrects it.",
+    viz: `<span class="small">ROS 2 Humble, Gazebo Fortress. Effect depends on the environment.</span>` },
+  { title: "Does the tutor know when it is out of its depth?", tags: ["Detection", "Decision", "this pilot"], next: true,
+    p: "The same question for a learner model. Evidence beats confidence again, thresholds drift again, and re-reading old answers does not help. The next step is a tutor that asks the learner.",
+    viz: barsHTML([{ l: "Own confidence", v: d1.confidence.auroc, t: f2(d1.confidence.auroc), c: "var(--confidence)" }, { l: "Prefix evidence", v: d1.evidence.auroc, t: f2(d1.evidence.auroc), c: "var(--evidence)" }], 1) + `<span class="small">AUROC for spotting unreliable learner sequences in new schools</span>` },
+];
+$("#settings").innerHTML = SETTINGS.map(x => `<article class="setting ${x.next ? "next" : ""}"><div class="body"><div class="meta">${x.tags.map(t => `<span class="chip">${t}</span>`).join("")}</div><h3>${x.title}</h3><p>${x.p}</p></div><div>${x.viz}</div></article>`).join("");
+
+/* ---------- method ---------- */
+const MD = [
+  ["Data", `ASSISTments 2009–2010 skill-builder, original problems only. ${S.skills} most-practised skills, ${S.n_sequences.toLocaleString()} learner–skill sequences of at least 8 answers, ${S.n_learners.toLocaleString()} learners.`],
+  ["Tutor model", "Bayesian Knowledge Tracing per skill (prior, learn, guess, slip), fitted by maximum likelihood."],
+  ["Protocol", `Leave-one-school-out over the ${S.n_schools} largest schools. For each held-out school, BKT is fitted on the other schools; 15% of their learners are held back as unseen-but-familiar learners (half used to set thresholds).`],
+  ["Prefix and horizon", `The tutor reads the first ${DATA.K} answers; reliability is judged on the next ${DATA.H}.`],
+  ["Unreliable", "Future Brier score above the 75th percentile of familiar learners in the same fold."],
+  ["Scores", "Confidence: |P(next correct) − 0.5| × 2. Evidence: mean log-likelihood the tutor assigned to the prefix answers. Low = flag."],
+  ["Action", "Re-read the learner: per-learner prior P(L₀) fitted on the prefix, other parameters fixed. Shrinkage check blends it with the population prior."],
+  ["Uncertainty", "95% CIs from 500 bootstrap resamples of learners."],
+];
+$("#mdl").innerHTML = MD.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
+$("#tbl").innerHTML = `<thead><tr><th>Held-out school</th><th class="n">AUROC evidence</th><th class="n">AUROC confidence</th><th class="n">Flag rate evidence</th><th class="n">Flag rate confidence</th></tr></thead><tbody>` +
+  S.schools.map((sc, i) => `<tr><td class="mono">#${sc}</td><td class="n">${f3(S.D1_per_school.evidence[i])}</td><td class="n">${f3(S.D1_per_school.confidence[i])}</td><td class="n">${pct(S.G.evidence.per_school[i].flag_new)}</td><td class="n">${pct(S.G.confidence.per_school[i].flag_new)}</td></tr>`).join("") + `</tbody>`;
+$("#limits").innerHTML = [
+  "The tutor never actually asks a learner anything. ASSISTments has no self-reports, so the 'ask the learner' step is the proposed next study, not a result.",
+  `Evidence beats confidence pooled across schools, but school by school it wins in ${S.D1_per_school.evidence.filter((v, i) => v > S.D1_per_school.confidence[i]).length} of ${S.n_schools}. The effect is modest.`,
+  "BKT is a simple tutor model. Deep knowledge tracing models may behave differently.",
+  "Schools are a coarse unit of shift; classes, teachers and time of year are not separated here.",
+  "Some misses are not detectable from the first five answers at all: the learner's pattern changes later.",
+].map(s => `<li>${s}</li>`).join("");
+
+/* ---------- routing ---------- */
+const VIEWS = ["pilot", "four-settings", "method"];
+function route() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "pilot";
+  VIEWS.forEach(n => { $("#v-" + n).hidden = n !== v; });
+  document.querySelectorAll("nav.tabs a").forEach(a => a.toggleAttribute("aria-current", a.getAttribute("href") === "#" + v) || a.setAttribute("aria-current", a.getAttribute("href") === "#" + v ? "page" : ""));
+  document.querySelectorAll("nav.tabs a").forEach(a => { if (a.getAttribute("href") === "#" + v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+}
+addEventListener("hashchange", route); route();
+drawLearner(); drawDeciles(); drawAuroc(); drawGate(); drawAct();
+</script>
