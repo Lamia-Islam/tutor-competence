@@ -71,7 +71,7 @@ def run_pfa(d, tr, meta, X, M, rng, sims):
     return P, S, None
 
 
-def run_dkt(d, tr, ev, I, M, seed):
+def run_dkt(d, tr, ev, I, M, seed, simulate=True):
     import torch, torch.nn as nn
     torch.set_num_threads(1); torch.manual_seed(seed)
     rng, n_sk = np.random.default_rng(10 + seed), int(d.sk.max()) + 1
@@ -138,7 +138,7 @@ def run_dkt(d, tr, ev, I, M, seed):
             p = torch.sigmoid(net(*(torch.tensor(v[b, :L]) for v in (tok, first, sk)))).numpy()
             p_real[idx[b, :L][m[b, :L]]] = p[m[b, :L]]
         # Simulated learners: same problems in the same order, answers drawn from the network's own predictions.
-        for b in np.array_split(order, 8):
+        for b in np.array_split(order, 8) if simulate else []:
             L = m[b].sum(1).max()
             t, st, h0, u = torch.full((len(b), 1), 2 * n_sk), None, None, None
             for j in range(L):

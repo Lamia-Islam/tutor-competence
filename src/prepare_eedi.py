@@ -1,6 +1,7 @@
 """Draw the Eedi sample from the NeurIPS 2020 Education Challenge release (tasks 1 and 2).
 
-python src/prepare_eedi.py <folder with the unzipped 'data' directory>   -> data/raw/eedi.csv
+python src/prepare_eedi.py <folder with the unzipped 'data' directory>        -> data/raw/eedi.csv      (600 classes)
+python src/prepare_eedi.py <folder with the unzipped 'data' directory> rest   -> data/raw/eedi_rest.csv (all other classes)
 The release is CC BY-NC-ND 4.0: do not redistribute it or this sample.
 """
 import ast, sys
@@ -21,6 +22,9 @@ size = main.GroupId.value_counts()
 classes = np.sort(size[(size >= 10) & (size <= 60)].index.to_numpy())
 rng = np.random.default_rng(2020)
 pick = rng.choice(classes, N_CLASSES, replace=False)
+rest = len(sys.argv) > 2 and sys.argv[2] == "rest"
+if rest:
+    pick, rng = np.setdiff1d(classes, pick), np.random.default_rng(2021)
 block = {c: i % BLOCKS for i, c in enumerate(pick)}
 main = main[main.GroupId.isin(pick)].set_index("UserId").GroupId
 d = d[d.UserId.isin(main.index)]
@@ -37,5 +41,5 @@ d["tie"] = rng.random(len(d))        # order within a minute is not recorded
 d = d.sort_values(["UserId", "minute", "tie"])
 d["cls"], d["school"] = d.UserId.map(main), d.UserId.map(main).map(block)
 d = d.rename(columns=dict(UserId="user", IsCorrect="correct", Confidence="rating"))
-d[["user", "cls", "school", "skill", "minute", "correct", "rating"]].to_csv(ROOT / "data/raw/eedi.csv", index=False)
+d[["user", "cls", "school", "skill", "minute", "correct", "rating"]].to_csv(ROOT / f"data/raw/eedi{'_rest' if rest else ''}.csv", index=False)
 print(f"{len(classes)} classes to draw from; sample: {len(d)} answers, {d.user.nunique()} learners, {d.cls.nunique()} classes")

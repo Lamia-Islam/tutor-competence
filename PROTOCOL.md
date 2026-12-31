@@ -42,3 +42,20 @@ Written 31 December 2026, after Part 1 and before fitting any tutor on Eedi. Onl
 **Predictions.** N1–N3 and C1–C3 with the rules of Part 1, for BKT, PFA and DKT (5 seeds). N1 and N2 failed in Part 1 and are repeated as they were. A prediction holds on Eedi if it is supported for at least 2 of the 3 tutors.
 
 **S1, asking the learner.** Some learners rated their confidence in an answer (0–100). In sequences with at least 3 of the first 5 answers rated, the mean rating is added to the correction (logit, early error). Correction weights are fitted on the held-out classes of the other 4 blocks. Prediction: the rating improves the correction (95% CI of the Brier difference below 0), for at least 2 of the 3 tutors. Learners chose whether to rate, so this describes learners who do.
+
+# Part 3: does asking the learner really help? (Eedi, new classes)
+
+Written 31 December 2026, after Part 2 and before looking at any rating, answer or prediction in the classes used here.
+
+**Data.** All classes of 10–60 learners that were not among the 600 of Part 2, same 30 skills. Test sequences are those with at least 3 of the first 5 answers rated.
+
+**Frozen correction.** Tutors are trained on all 600 Part 2 classes. The correction weights are fitted on the Part 2 held-out predictions. Nothing is fitted on the new classes. The bootstrap resamples classes (1,000).
+
+| | Prediction | Supported if |
+|---|---|---|
+| F1 (main) | The learner's mean rating improves the correction (logit, early error) | 95% CI of the Brier change below 0 |
+| F2 | It still does on sequences whose sixth answer came in a later minute than the fifth | same |
+| F3 | The rating is about this skill, not only a confident personality: it adds to a correction that already has the learner's mean rating on earlier answers in other skills (at least 3 of them) | same |
+| F4 | The rating helps find learners the tutor is too optimistic about (summed future residual z < −1.645) | 95% CI of the AUROC gain over logit and early error above 0 |
+
+F1 is claimed only if supported for all 3 tutors (BKT, PFA, DKT with 5 seeds); F2–F4 for at least 2.
