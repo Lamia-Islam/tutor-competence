@@ -43,6 +43,6 @@ d["minute"] = pd.to_datetime(d.DateAnswered, format="ISO8601").astype("int64")
 d["tie"] = rng.random(len(d))        # order within a minute is not recorded
 d = d.sort_values(["UserId", "minute", "tie"])
 d["cls"], d["school"] = d.UserId.map(main), d.UserId.map(main).map(block)
-d = d.rename(columns=dict(UserId="user", IsCorrect="correct", Confidence="rating"))
-d[["user", "cls", "school", "skill", "minute", "correct", "rating"]].to_csv(ROOT / f"data/raw/eedi{'_' + mode if mode else ''}.csv", index=False)
+d = d.rename(columns=dict(UserId="user", IsCorrect="correct", Confidence="rating", QuestionId="question"))
+d[["user", "cls", "school", "skill", "minute", "correct", "rating", "question"]].to_csv(ROOT / f"data/raw/eedi{'_' + mode if mode else ''}.csv", index=False)
 print(f"{len(classes)} classes to draw from; sample: {len(d)} answers, {d.user.nunique()} learners, {d.cls.nunique()} classes")

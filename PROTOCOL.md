@@ -78,3 +78,28 @@ Written 31 December 2026, after Part 3 and before looking at any answer or predi
 | G4 | It also remains among learners who rate at least 80% of their answers, who do not pick which answers to rate | 95% CI below 0 |
 
 G1 and G2 are claimed only if supported for all 3 tutors; G3 and G4 for at least 2. Weighting can only correct for what is measured.
+
+# Part 5: can the gain be made larger? (question difficulty and record in other topics)
+
+Written 31 December 2026, after Part 4 and after developing the correction on the 600 Part 2 classes, before running it on any setting below.
+
+**Why.** The correction of Parts 1–4 improves the Brier score by 2% at most. It ignores how hard each question is and how the learner did in other topics.
+
+**New correction.** A logistic model with 4 inputs: the tutor's logit; the difficulty of the question against its topic (smoothed success rate of training learners); the learner's error on the first 5 answers after allowing for difficulty; the learner's difficulty-adjusted record in other topics up to the fifth answer. `src/context.py` is fixed from here on. On the development classes it improved the Brier score by 7–10%. A boosted-tree version was hardly better, so the simple one is used.
+
+**Tests**
+- *Eedi, new learners.* 15,000 learners drawn from the Part 3 classes, excluding everyone whose sequences were used in Parts 3 and 4 (so these are learners who rarely rate). Tutors, difficulties and weights come from the 600 Part 2 classes; nothing is fitted on the new learners. Classes are resampled.
+- *ASSISTments 2009 and 2017.* Held-out schools as in Part 1, with difficulties from training learners and weights from the familiar learners of each fold. These schools were used in Part 1, but never with this correction. Learners are resampled.
+
+Changes are given in % of the tutor's Brier score.
+
+| | Prediction | Supported if |
+|---|---|---|
+| L1 (main) | The new correction beats the old one (tutor logit, early error) | 95% CI of the change below 0 |
+| L2 | It improves the tutor by more than 5% | 95% CI entirely below −5% |
+| L3 | Knowing the learner adds to knowing the question: the full correction beats tutor logit and difficulty alone | 95% CI below 0 |
+| L4 | The tutor is still needed: the full correction beats one without the tutor's logit (difficulty, share correct, record) | 95% CI below 0 |
+| L5 | Better predictions do not remove misreading: the share of misread sequences stays above chance after the correction | 95% CI of the excess over chance above 0 |
+| L6 | (ASSISTments) The gain is not carried by one school: the new correction beats both the tutor and the old correction in every held-out school | all schools |
+
+There are 9 settings (3 datasets, 3 tutors). L1 and L3 are claimed only if supported in all 9; the others are reported as counts. On the development classes the misread share did not fall, which is where L5 comes from.
