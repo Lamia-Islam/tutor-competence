@@ -2,7 +2,9 @@
 
 A pilot study and interactive dashboard: can an adaptive tutor tell, from a learner's first few answers, when its own reading of that learner is about to go wrong?
 
-**Status:** pilot, in progress (November 2026). Results below are complete for this setup; the "ask the learner" step is the planned next study.
+**Status:** pilot, in progress (updated December 2026).
+
+> **Correction, December 2026.** The first version of this README said the tutor "can notice it is reading a learner badly" and that the answers it already has "cannot fix that". Follow-up checks do not support either claim. Much of what the scores detect is learners who are hard to predict, not learners the tutor misreads, and a small learned correction from the same answers does help. Findings 1, 2 and 4 are rewritten and finding 5 is new. The dashboard still shows the earlier wording.
 
 **Live dashboard:** https://lamia-islam.github.io/tutor-competence/ (served by GitHub Pages from `/docs`).
 
@@ -26,12 +28,23 @@ This is the learning-systems version of a question I have asked in four earlier 
 | Same, familiar learners | 0.65 | 0.67 |
 | AUROC, tell new-school learners from familiar ones | 0.52 | 0.54 |
 
-1. **Detection.** Evidence flags unreliable learners better than the tutor's own confidence in new schools. Confidence degrades when moving schools (0.67 → 0.61); evidence does not. School by school, evidence wins in 5 of 8, so the effect is modest.
-2. **Shift.** Neither score detects the school change (≈ chance), and the unreliable rate is the same in new and familiar schools. The trouble is with individual learners, not schools.
-3. **Gating.** A threshold set to flag 20% of familiar learners flags 11%–46% in new schools.
-4. **Acting.** Re-fitting the learner's starting knowledge from the same 5 answers makes future predictions worse on average (Brier change -3.0×10⁻³), and worst for flagged learners (-7.9×10⁻³ for evidence flags). Shrinking toward the population prior only reduces the harm (`results/shrinkage_check.json`). The tutor can notice it is reading a learner badly, but the answers it already has cannot fix that. It needs new information.
+1. **Detection.** Evidence flags unreliable sequences better than the tutor's own confidence in new schools, in 5 of 8 schools. It does no better than the simplest baseline, the share of the first 5 answers that were correct (AUROC 0.646 vs 0.649; 95% CI of the difference −0.015 to 0.009).
+2. **Shift.** Neither score detects the school change (≈ chance), and the overall unreliable rate is the same in new and familiar schools.
+3. **Gating.** A threshold set to flag 20% of familiar learners flags 11%–46% in new schools. Some schools are small (one has 148 sequences), so part of this spread is sampling noise.
+4. **Acting.** Changes in future Brier score, ×10⁻³; negative is better:
 
-**Next study:** a tutor that, when the competence gate fires, asks the learner (self-report or a targeted diagnostic item) and uses the answer. ASSISTments has no self-reports, so this pilot does not test that step.
+   | Action, using the same 5 answers | Change | 95% CI |
+   |---|---|---|
+   | Re-read: refit the learner's starting knowledge | +3.04 | 2.53 to 3.58 |
+   | Recalibrate the tutor, no learner information | −0.23 | −0.45 to −0.02 |
+   | Recalibrate, plus the tutor's early error on this learner | −1.69 | −2.13 to −1.31 |
+
+   Re-reading does harm, most of all for flagged learners (+7.9 for evidence flags), and shrinking it only reduces the harm (`results/shrinkage_check.json`). The correction learned on familiar learners helps in new schools, but the gain is about 1% of the Brier score. Without the largest school it is −0.88 (−1.44 to −0.36), and one school of the 8 gets slightly worse, with an interval that includes zero.
+5. **Misreading or noise?** I simulated learners from the fitted tutor model itself, so the tutor reads them correctly by construction. Evidence still reaches AUROC 0.61 on them (0.65 on real learners), so a high future Brier score is not by itself a sign of a misread learner. Real misreading does exist: the tutor's later predictions are off by more than chance would usually allow (|z| > 1.645) in 14.2% of real sequences and 8.1% of simulated ones. Evidence detects those only weakly (AUROC 0.55, against 0.60 for simple accuracy).
+
+Findings 4 (the two recalibration rows) and 5 come from `src/noise_check.py`. They were designed after seeing the first results, so they are exploratory and need confirming on other data.
+
+**Next study:** the same checks on a second dataset and on other tutor models, to separate misreading from noise when a tutor moves to a new school.
 
 ## Reproduce
 
@@ -42,10 +55,11 @@ curl -L -o data/raw/as.csv https://raw.githubusercontent.com/CAHLR/pyBKT-example
 python src/run_experiment.py   # ~2 min
 python src/analyse.py
 python src/shrinkage_check.py
+python src/noise_check.py      # under a minute
 python src/build_site.py       # writes docs/index.html
 ```
 
-A clean re-run reproduces `results/summary.json`, `results/shrinkage_check.json` and `docs/index.html` exactly (checked 20 November 2026).
+A clean re-run reproduces `results/summary.json`, `results/shrinkage_check.json` and `docs/index.html` exactly (checked 20 November 2026). Two runs of `src/noise_check.py` gave the same `results/noise_check.json` (31 December 2026).
 
 ## Data and citation
 
@@ -59,10 +73,11 @@ Feng, M., Heffernan, N. T., & Koedinger, K. R. (2009). Addressing the assessment
 - `src/run_experiment.py`: leave-one-school-out run, writes `results/sequences.csv`
 - `src/analyse.py`: metrics, bootstrap CIs, dashboard data
 - `src/shrinkage_check.py`: robustness check for the re-reading action
+- `src/noise_check.py`: simulated-learner check, accuracy baseline and learned correction
 - `src/build_site.py`: injects results into `docs/template.html` → `docs/index.html`
 
 ## Limits
 
-BKT only (no deep knowledge tracing yet); schools are a coarse unit of shift; some misses cannot be seen from the first five answers because the learner's pattern changes later; the "ask the learner" step is untested.
+One dataset and one tutor model (BKT). More than half of the new-school sequences come from one school. Confidence intervals resample learners, not schools, so they do not show how results would vary across other schools. The simulation shows how much noise alone can explain for this tutor model; it is not an exact split of noise and misreading.
 
 Lamia Islam · PUST
