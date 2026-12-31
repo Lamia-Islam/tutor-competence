@@ -260,3 +260,21 @@ Part 7 of `PROTOCOL.md`, on the open Confidence Database. This is a new, narrowe
 R2 matters: about half of the one-step effect also appears for a result nobody had seen, so R1 alone does not isolate an effect of seeing results. The cause is unknown. One guess, that recent results predict the next one, was checked and does not explain it (`results/feedback_check.json`). In that same exploratory check, the last five results still outweigh the next five in the main study (0.031 [0.005, 0.056]) and in Kantner's memory task (0.129 [0.040, 0.225]), but not clearly in the other two.
 
 Siedlecka et al. had already reported the effect in their own data, so that row is a check of the method. The tasks are laboratory perception and word memory, not school learning.
+
+## What is a pupil's confidence rating made of? (protocol fixed first, untouched learners)
+
+Part 8 of `PROTOCOL.md`. Ratings are cleaned of the question, then compared between different topics by the time between them. All six predictions were supported on learners not used in developing the method (`results/timescales.json`).
+
+| Share of rating variance, % | Used classes (5,561 learners) | Untouched learners (512) |
+|---|---|---|
+| Question: difficulty, right or wrong, its usual rating | 17.6 | 15.7 [13.4, 18.0] |
+| Trait: still shared after 90 days or more | 18.9 | **22.0 [18.5, 25.8]** |
+| Drift over weeks to months | 8.0 | **7.1 [3.7, 10.6]** |
+| Session (not tested, sample too small) | 2.3 | 0.0 [−3.0, 3.1] |
+| Carry-over within minutes, between topics | 6.7 | **7.3 [3.9, 10.7]** |
+| Everything else: this answer, topic-specific confidence, noise | 46.3 | 47.9 [43.9, 51.7] |
+
+- The drift is not explained by measured performance: it stays at 7.1% [3.9, 10.5] once performance is removed.
+- **Reading a rating** (4,528 untouched learners): subtracting a learner's usual rating makes it a *worse* sign of a correct answer (AUROC 0.691 to 0.629), because the usual rating also reflects ability. With difficulty and performance known, the rating improves the prediction (Brier −7.2 ×10⁻³ [−7.9, −6.5]), and the usual rating adds a little more (−0.5 [−0.8, −0.3]).
+
+Limits: learners chose when to rate; the shares describe active learners with ratings spread over at least three months; "trait" means stable over the observed period; "drift" may include growing up, changing teachers or changing use of the scale.
