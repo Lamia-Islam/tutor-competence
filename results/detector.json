@@ -1,0 +1,62 @@
+{
+ "bkt": {
+  "misfit": {
+   "rate": 0.127,
+   "auroc": 0.648,
+   "ci": [
+    0.636,
+    0.659
+   ],
+   "rate_in_top_tenth": 0.252
+  },
+  "over": {
+   "rate": 0.107,
+   "auroc": 0.681,
+   "ci": [
+    0.668,
+    0.694
+   ],
+   "rate_in_top_tenth": 0.254
+  }
+ },
+ "pfa": {
+  "misfit": {
+   "rate": 0.113,
+   "auroc": 0.629,
+   "ci": [
+    0.616,
+    0.641
+   ],
+   "rate_in_top_tenth": 0.209
+  },
+  "over": {
+   "rate": 0.08,
+   "auroc": 0.694,
+   "ci": [
+    0.683,
+    0.705
+   ],
+   "rate_in_top_tenth": 0.204
+  }
+ },
+ "dkt": {
+  "misfit": {
+   "rate": 0.105,
+   "auroc": 0.567,
+   "ci": [
+    0.555,
+    0.578
+   ],
+   "rate_in_top_tenth": 0.15
+  },
+  "over": {
+   "rate": 0.067,
+   "auroc": 0.593,
+   "ci": [
+    0.582,
+    0.604
+   ],
+   "rate_in_top_tenth": 0.108
+  }
+ }
+}

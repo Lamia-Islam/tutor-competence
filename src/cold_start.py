@@ -57,7 +57,7 @@ def score(f):
     T["w"] = 1 / np.clip(e, 1e-4, 1); T = T[r]; T["w"] = T.w.clip(upper=T.w.quantile(.99))
     coef = {}
     for h in NAMES:
-        a, b = A[A.hist == h], T[T.hist == h]
+        a, b = A[A["hist"] == h], T[T["hist"] == h]
         for name, c in (("without", ["z", "err", "acc"]), ("with", ["z", "err", "acc", "rating"])):
             m = LogisticRegression(C=100, max_iter=500).fit(a[c], a.y); coef[f"{h}|{name}"] = dict(zip(c, m.coef_[0].round(3).tolist()))
             T.loc[b.index, name] = (b.y - m.predict_proba(b[c])[:, 1]) ** 2
@@ -71,7 +71,7 @@ def main():
         T = S[0][0].copy()
         for c in ("gain", "without", "raw"): T[c] = np.mean([s[c].to_numpy() for s, _ in S], 0)
         T["w"] = np.mean([s.w.to_numpy() for s, _ in S], 0)
-        w = {h: (T.hist == h).to_numpy().astype(float) for h in NAMES}
+        w = {h: (T["hist"] == h).to_numpy().astype(float) for h in NAMES}
         w |= {"0-9": w["0"] + w["1-9"], "all": np.ones(len(T)), "ipw": T.w.to_numpy(), "habitual": (T.rate_share >= .8).to_numpy().astype(float)}
         W, u = pd.DataFrame(w, index=T.index), T.unit
         num, den = (W.mul(T.gain, axis=0)).groupby(u).sum().to_numpy(), W.groupby(u).sum().to_numpy()
@@ -79,8 +79,8 @@ def main():
         b = num[ix].sum(1) / den[ix].sum(1); pt = num.sum(0) / den.sum(0); K = list(W)
         ci = {k: np.percentile(b[:, i], [2.5, 97.5]).tolist() for i, k in enumerate(K)}
         dif, lo = pt[K.index("0-9")] - pt[K.index("50+")], b[:, K.index("0-9")] - b[:, K.index("50+")]
-        out[tutor] = dict(n={k: int((W[k] > 0).sum()) for k in K}, learners=int(T.user.nunique()), learners_new=int(T[T.hist == "0"].user.nunique()), units=len(num), gain={k: float(p) for k, p in zip(K, pt)}, ci=ci,
-                          G2=[float(dif)] + np.percentile(lo, [2.5, 97.5]).tolist(), brier_without={h: float(T.without[T.hist == h].mean()) for h in NAMES},
+        out[tutor] = dict(n={k: int((W[k] > 0).sum()) for k in K}, learners=int(T.user.nunique()), learners_new=int(T[T["hist"] == "0"].user.nunique()), units=len(num), gain={k: float(p) for k, p in zip(K, pt)}, ci=ci,
+                          G2=[float(dif)] + np.percentile(lo, [2.5, 97.5]).tolist(), brier_without={h: float(T.without[T["hist"] == h].mean()) for h in NAMES},
                           supported=dict(G1=ci["0"][1] < 0, G2=bool(np.percentile(lo, 97.5) < 0), G3=ci["ipw"][1] < 0, G4=ci["habitual"][1] < 0), weights=S[0][1])
     json.dump(out, open(ROOT / "results/cold_start.json", "w"), indent=1)
     L = ["| Brier change from one rating, ×10⁻³ | Sequences | BKT | PFA | DKT |", "|---|---|---|---|---|"]

@@ -75,7 +75,7 @@ Part 2 of `PROTOCOL.md`, also committed before the runs: 600 classes and 10,077 
 
 The rating result covers 5,671 sequences from 1,883 learners who chose to rate their answers. The gains are small everywhere (at most 0.6% of the Brier score on Eedi).
 
-**Across all three datasets:** real misreading exists in all 9 settings (dataset and tutor pairs), and trusting 5 answers fully does harm in all 9. A small learned correction helps BKT and DKT in every dataset but PFA only in one of three. No score picks out the misread learners well (AUROC at most 0.61).
+**Across all three datasets:** real misreading exists in all 9 settings (dataset and tutor pairs), and trusting 5 answers fully does harm in all 9. A small learned correction helps BKT and DKT in every dataset but PFA only in one of three. No single score picks out the misread learners well (AUROC at most 0.61).
 
 ## Does asking the learner help? New classes, frozen correction
 
@@ -96,9 +96,25 @@ F3 suggested that the rating mostly says "I am good at maths". A follow-up, adde
 | Accuracy in other skills | −4.95 | −3.71 | −0.34 |
 | Rating, once accuracy in other skills is known | −0.17 | −0.14 | −0.13 |
 
-For BKT and PFA, about 70% of what the rating offers is general ability, which the learner's record already shows. What is left is small (under 0.1% of the Brier score) but its interval excludes zero for all three tutors. So asking is worth most when the tutor has no history of the learner. That last sentence is an inference from this table, not something tested here.
+For BKT and PFA, about 70% of what the rating offers is general ability, which the learner's record already shows. What is left is small (under 0.1% of the Brier score) but its interval excludes zero for all three tutors. This raised the question of whether asking is worth more for learners without a record, tested next.
 
-**Next:** test the rating on learners with little or no history, where it should matter most.
+## Is asking worth more for unknown learners?
+
+Part 4 of `PROTOCOL.md`, committed before the run. One rating after one answer, predicting the second answer, on 4,135 raters from a part of Eedi not used before (learners outside groups of 10–60). The correction already has the learner's accuracy on all earlier answers. Brier changes ×10⁻³; full table with intervals: `results/cold_start.md`.
+
+| | BKT | PFA | DKT | |
+|---|---|---|---|---|
+| All rated sequences | −1.34 | −1.30 | −0.92 | all intervals below 0 |
+| G1 No history at all | −1.89 | −1.58 | −1.64 | 2 of 3 (PFA interval reaches +0.14); 3 were required, so **not claimed** |
+| G2 Worth more with short than long history | −0.36 | −0.40 | 0.00 | **not supported**, intervals are wide |
+| G3 After weighting for who chooses to rate | −1.20 | −1.10 | −0.81 | supported |
+| G4 Learners who rate at least 80% of answers | −1.45 | −1.42 | −0.92 | supported |
+
+So the gain does not come only from the measured differences between those who rate and those who do not, but there is no evidence that it is larger for new learners. It is about 0.5–0.7% of the Brier score after one answer.
+
+**Finding misread learners with every signal at once** (exploratory, `results/detector.json`). A boosted-tree detector trained on other classes, using scores, topic, record and rating together, reaches AUROC 0.65 (BKT), 0.63 (PFA) and 0.57 (DKT) for misreading, against 0.49–0.56 for the single scores. In its top tenth, 15–25% of sequences are misread, against 10–13% overall. Better, still far from reliable for single learners.
+
+**Next:** an experiment in which learners are asked, instead of choosing, to rate. Logged data cannot settle that.
 
 ## Reproduce
 
@@ -129,6 +145,10 @@ python src/prepare_eedi.py <unzipped data folder> rest
 python src/confirm_rating.py dkt 0     # bkt 0, pfa 0, dkt 0-4
 python src/confirm_rating.py
 python src/rating_or_ability.py
+python src/prepare_eedi.py <unzipped data folder> outside
+python src/cold_start.py dkt 0         # bkt 0, pfa 0, dkt 0-4; at most 2 at a time with 16 GB memory
+python src/cold_start.py
+python src/detector.py
 python src/build_site.py       # writes docs/index.html
 ```
 
@@ -152,10 +172,11 @@ Eedi data: Wang, Z., et al. (2020). Instructions and guide for diagnostic questi
 - `src/data.py`, `src/tutors.py`, `src/replicate.py`: replication on three datasets and three tutors
 - `src/prepare_eedi.py`: draws the Eedi sample
 - `src/confirm_rating.py`, `src/rating_or_ability.py`: learner confidence ratings on new classes
+- `src/cold_start.py`, `src/detector.py`: ratings by length of history; combined detector
 - `src/build_site.py`: injects results into `docs/template.html` → `docs/index.html`
 
 ## Limits
 
-The 2017 file is a third-party copy of the public release. More than half of the new-school sequences in each ASSISTments dataset come from one school. Learners on Eedi chose whether to rate, so the rating results describe learners who do. Eedi has classes but no schools, so it tests a milder change, and many of its answers share a time stamp. For ASSISTments, confidence intervals resample learners, not schools, so they do not show how results would vary across other schools. The simulation shows how much noise alone can explain for this tutor model; it is not an exact split of noise and misreading.
+The 2017 file is a third-party copy of the public release. More than half of the new-school sequences in each ASSISTments dataset come from one school. Learners on Eedi chose whether to rate. Weighting for this (G3) corrects only for what is recorded. Eedi has classes but no schools, so it tests a milder change, and many of its answers share a time stamp. For ASSISTments, confidence intervals resample learners, not schools, so they do not show how results would vary across other schools. The simulation shows how much noise alone can explain for this tutor model; it is not an exact split of noise and misreading.
 
 Lamia Islam · PUST
