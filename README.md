@@ -4,7 +4,7 @@ A pilot study and interactive dashboard: can an adaptive tutor tell, from a lear
 
 **Status:** pilot, in progress (updated December 2026).
 
-> **Correction, December 2026.** The first version of this README said the tutor "can notice it is reading a learner badly" and that the answers it already has "cannot fix that". Follow-up checks do not support either claim. Much of what the scores detect is learners who are hard to predict, not learners the tutor misreads, and a small learned correction from the same answers does help. Findings 1, 2 and 4 are rewritten and finding 5 is new. The dashboard still shows the earlier wording.
+> **Correction, December 2026.** The first version of this README said the tutor "can notice it is reading a learner badly" and that the answers it already has "cannot fix that". Follow-up checks do not support either claim. Much of what the scores detect is learners who are hard to predict, not learners the tutor misreads, and a small learned correction from the same answers does help. Findings 1, 2 and 4 are rewritten and finding 5 is new. The dashboard in `docs/` shows the corrected results.
 
 **Live dashboard:** https://lamia-islam.github.io/tutor-competence/ (served by GitHub Pages from `/docs`).
 
