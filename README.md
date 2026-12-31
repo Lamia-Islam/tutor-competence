@@ -75,9 +75,30 @@ Part 2 of `PROTOCOL.md`, also committed before the runs: 600 classes and 10,077 
 
 The rating result covers 5,671 sequences from 1,883 learners who chose to rate their answers. The gains are small everywhere (at most 0.6% of the Brier score on Eedi).
 
-**Across all three datasets:** real misreading exists in all 9 settings, and trusting 5 answers fully does harm in all 9. A small learned correction helps BKT and DKT in every dataset but PFA only in one of three. No score picks out the misread learners well (AUROC at most 0.61).
+**Across all three datasets:** real misreading exists in all 9 settings (dataset and tutor pairs), and trusting 5 answers fully does harm in all 9. A small learned correction helps BKT and DKT in every dataset but PFA only in one of three. No score picks out the misread learners well (AUROC at most 0.61).
 
-**Next:** what separates the misread learners, since none of these scores does, and whether being asked, rather than choosing, to rate changes the value of the rating.
+## Does asking the learner help? New classes, frozen correction
+
+Part 3 of `PROTOCOL.md`, committed before the run. Tutors and correction weights come from the 600 classes above; the test is on 11,794 other learners in 1,462 classes who rated at least 3 of their first 5 answers. Full table: `results/rating.md`. Brier changes are ×10⁻³.
+
+| Prediction | BKT | PFA | DKT | |
+|---|---|---|---|---|
+| F1 The rating improves the correction | −0.70 | −0.55 | −0.30 | **confirmed**, all intervals below 0 |
+| F2 Same with a clear time order | −0.69 | −0.52 | −0.28 | supported |
+| F3 It adds beyond the learner's ratings in other skills | +0.01 | 0.00 | −0.11 | **not supported** (DKT only) |
+| F4 It helps find learners the tutor is too optimistic about (AUROC gain) | +0.057 | +0.042 | +0.016 | supported, but AUROC only reaches 0.59–0.61 |
+
+F3 suggested that the rating mostly says "I am good at maths". A follow-up, added after seeing Part 3 and therefore exploratory (`results/rating_ability.json`, 7,237 learners with enough earlier answers), adds the learner's accuracy in other skills:
+
+| Added to the correction | BKT | PFA | DKT |
+|---|---|---|---|
+| Rating | −0.60 | −0.46 | −0.21 |
+| Accuracy in other skills | −4.95 | −3.71 | −0.34 |
+| Rating, once accuracy in other skills is known | −0.17 | −0.14 | −0.13 |
+
+For BKT and PFA, about 70% of what the rating offers is general ability, which the learner's record already shows. What is left is small (under 0.1% of the Brier score) but its interval excludes zero for all three tutors. So asking is worth most when the tutor has no history of the learner. That last sentence is an inference from this table, not something tested here.
+
+**Next:** test the rating on learners with little or no history, where it should matter most.
 
 ## Reproduce
 
@@ -102,6 +123,12 @@ python src/tutors.py eedi dkt 0 0      # folds 0-4, DKT seeds 0-4
 python src/replicate.py eedi dkt       # and again with a third argument: ordered
 
 python src/replicate.py                # combines everything
+
+# ratings on new classes
+python src/prepare_eedi.py <unzipped data folder> rest
+python src/confirm_rating.py dkt 0     # bkt 0, pfa 0, dkt 0-4
+python src/confirm_rating.py
+python src/rating_or_ability.py
 python src/build_site.py       # writes docs/index.html
 ```
 
@@ -124,10 +151,11 @@ Eedi data: Wang, Z., et al. (2020). Instructions and guide for diagnostic questi
 - `src/noise_check.py`: simulated-learner check, accuracy baseline and learned correction
 - `src/data.py`, `src/tutors.py`, `src/replicate.py`: replication on three datasets and three tutors
 - `src/prepare_eedi.py`: draws the Eedi sample
+- `src/confirm_rating.py`, `src/rating_or_ability.py`: learner confidence ratings on new classes
 - `src/build_site.py`: injects results into `docs/template.html` → `docs/index.html`
 
 ## Limits
 
-The 2017 file is a third-party copy of the public release. More than half of the new-school sequences in each ASSISTments dataset come from one school. Eedi has classes but no schools, so it tests a milder change, and many of its answers share a time stamp. For ASSISTments, confidence intervals resample learners, not schools, so they do not show how results would vary across other schools. The simulation shows how much noise alone can explain for this tutor model; it is not an exact split of noise and misreading.
+The 2017 file is a third-party copy of the public release. More than half of the new-school sequences in each ASSISTments dataset come from one school. Learners on Eedi chose whether to rate, so the rating results describe learners who do. Eedi has classes but no schools, so it tests a milder change, and many of its answers share a time stamp. For ASSISTments, confidence intervals resample learners, not schools, so they do not show how results would vary across other schools. The simulation shows how much noise alone can explain for this tutor model; it is not an exact split of noise and misreading.
 
 Lamia Islam · PUST

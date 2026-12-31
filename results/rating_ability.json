@@ -1,0 +1,92 @@
+{
+ "bkt": {
+  "n": 20953,
+  "learners": 7237,
+  "classes": 1194,
+  "rating_alone": [
+   -0.598,
+   -0.719,
+   -0.477
+  ],
+  "ability_alone": [
+   -4.95,
+   -5.518,
+   -4.379
+  ],
+  "rating_beyond_ability": [
+   -0.167,
+   -0.214,
+   -0.125
+  ],
+  "other_ratings_beyond_ability": [
+   -0.014,
+   -0.02,
+   -0.008
+  ],
+  "rating_beyond_both": [
+   -0.15,
+   -0.201,
+   -0.1
+  ]
+ },
+ "pfa": {
+  "n": 20953,
+  "learners": 7237,
+  "classes": 1194,
+  "rating_alone": [
+   -0.461,
+   -0.559,
+   -0.366
+  ],
+  "ability_alone": [
+   -3.711,
+   -4.19,
+   -3.246
+  ],
+  "rating_beyond_ability": [
+   -0.137,
+   -0.176,
+   -0.1
+  ],
+  "other_ratings_beyond_ability": [
+   -0.014,
+   -0.021,
+   -0.008
+  ],
+  "rating_beyond_both": [
+   -0.122,
+   -0.161,
+   -0.084
+  ]
+ },
+ "dkt": {
+  "n": 20953,
+  "learners": 7237,
+  "classes": 1194,
+  "rating_alone": [
+   -0.211,
+   -0.261,
+   -0.16
+  ],
+  "ability_alone": [
+   -0.336,
+   -0.467,
+   -0.201
+  ],
+  "rating_beyond_ability": [
+   -0.129,
+   -0.164,
+   -0.095
+  ],
+  "other_ratings_beyond_ability": [
+   -0.005,
+   -0.007,
+   -0.002
+  ],
+  "rating_beyond_both": [
+   -0.128,
+   -0.168,
+   -0.089
+  ]
+ }
+}
