@@ -78,3 +78,7 @@ python study/robust.py "<unzipped database folder>"
 ```
 
 Data: [osf.io/s46pr](https://osf.io/s46pr/). The Eedi data are licensed CC BY-NC-ND 4.0 and are not included; only summary numbers are.
+
+## Licence
+
+The code in this folder is under the MIT licence (see `LICENSE`). The datasets keep their own licences.

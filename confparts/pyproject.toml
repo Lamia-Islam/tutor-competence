@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,6 +8,9 @@ version = "0.1.0"
 description = "What is a confidence rating made of? Splits ratings into evidence, a stable personal level, drift and carry-over."
 readme = "README.md"
 requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Lamia Islam" }]
 dependencies = ["numpy", "pandas", "scipy"]
 
 [project.optional-dependencies]
