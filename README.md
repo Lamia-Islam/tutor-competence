@@ -42,9 +42,24 @@ This is the learning-systems version of a question I have asked in four earlier 
    Re-reading does harm, most of all for flagged learners (+7.9 for evidence flags), and shrinking it only reduces the harm (`results/shrinkage_check.json`). The correction learned on familiar learners helps in new schools, but the gain is about 1% of the Brier score. Without the largest school it is −0.88 (−1.44 to −0.36), and one school of the 8 gets slightly worse, with an interval that includes zero.
 5. **Misreading or noise?** I simulated learners from the fitted tutor model itself, so the tutor reads them correctly by construction. Evidence still reaches AUROC 0.61 on them (0.65 on real learners), so a high future Brier score is not by itself a sign of a misread learner. Real misreading does exist: the tutor's later predictions are off by more than chance would usually allow (|z| > 1.645) in 14.2% of real sequences and 8.1% of simulated ones. Evidence detects those only weakly (AUROC 0.55, against 0.60 for simple accuracy).
 
-Findings 4 (the two recalibration rows) and 5 come from `src/noise_check.py`. They were designed after seeing the first results, so they are exploratory and need confirming on other data.
+Findings 4 (the two recalibration rows) and 5 come from `src/noise_check.py`. They were designed after seeing the first results, so they are exploratory. The replication below tests them.
 
-**Next study:** the same checks on a second dataset and on other tutor models, to separate misreading from noise when a tutor moves to a new school.
+## Replication: second dataset, three tutors
+
+The predictions and the rule for judging them were committed in `PROTOCOL.md` before the runs. Test settings: 2009 with PFA and DKT, and the ASSISTments 2017 data with BKT, PFA and DKT (5 seeds). The full table is in `results/replication.md`.
+
+| Prediction | Supported | |
+|---|---|---|
+| Real misreading exists | 5 of 5 | 11.0–12.7% of sequences misfit, against 7.4–9.4% by chance |
+| Fitting the learner fully to 5 answers does harm | 5 of 5 | for PFA and DKT this is a crude logit shift, so the size of the harm says little |
+| Recalibration plus the early error helps | 4 of 5 | Brier −0.8 to −3.0 ×10⁻³; worse for PFA on 2009 (+0.25) |
+| The early error adds to recalibration alone | 4 of 5 | −0.2 to −1.9 ×10⁻³; worse for PFA on 2009 (+0.29) |
+| At least half of evidence's signal is noise | 3 of 5 | **does not hold in general** |
+| Evidence is no better than simple accuracy | 2 of 5 | **does not hold in general**: true on 2009, but on 2017 accuracy is at or below chance (0.45–0.49) and evidence is better (0.53–0.58) |
+
+Findings 1 and 5 above therefore describe 2009, not tutors in general. No score detects real misreading well in any setting (AUROC at most 0.61).
+
+**Next study:** a dataset from another platform, since both datasets here come from ASSISTments.
 
 ## Reproduce
 
@@ -56,6 +71,12 @@ python src/run_experiment.py   # ~2 min
 python src/analyse.py
 python src/shrinkage_check.py
 python src/noise_check.py      # under a minute
+
+# replication (needs `pip install torch` for DKT; about 25 min on 4 cores)
+curl -L -o data/raw/as2017.csv "https://media.githubusercontent.com/media/SajanHirusha/resource3/master/Released%20Full%20Dataset/anonymized_full_release_competition_dataset.csv"
+python src/tutors.py as2017 dkt 0 0    # dataset, tutor, fold, seed; repeat for all folds (2009: 0-7, 2017: 0-3) and DKT seeds 0-4
+python src/replicate.py as2017 dkt     # once per dataset and tutor
+python src/replicate.py                # combines them
 python src/build_site.py       # writes docs/index.html
 ```
 
@@ -74,10 +95,11 @@ Feng, M., Heffernan, N. T., & Koedinger, K. R. (2009). Addressing the assessment
 - `src/analyse.py`: metrics, bootstrap CIs, dashboard data
 - `src/shrinkage_check.py`: robustness check for the re-reading action
 - `src/noise_check.py`: simulated-learner check, accuracy baseline and learned correction
+- `src/data.py`, `src/tutors.py`, `src/replicate.py`: replication on two datasets and three tutors
 - `src/build_site.py`: injects results into `docs/template.html` → `docs/index.html`
 
 ## Limits
 
-One dataset and one tutor model (BKT). More than half of the new-school sequences come from one school. Confidence intervals resample learners, not schools, so they do not show how results would vary across other schools. The simulation shows how much noise alone can explain for this tutor model; it is not an exact split of noise and misreading.
+Both datasets come from ASSISTments, and the 2017 file is a third-party copy of the public release. More than half of the new-school sequences in each dataset come from one school. Confidence intervals resample learners, not schools, so they do not show how results would vary across other schools. The simulation shows how much noise alone can explain for this tutor model; it is not an exact split of noise and misreading.
 
 Lamia Islam · PUST
