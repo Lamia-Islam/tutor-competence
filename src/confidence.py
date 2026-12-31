@@ -168,8 +168,23 @@ def score(part):
     base = lambda t: t[(t.n_other >= 10) & (t.n_rated >= 3) & t.local.notna()]
     sets = dict(practised=lambda t: base(t)[base(t).n_own >= 1], new_topic=lambda t: base(t)[base(t).n_own == 0])
     out = {f"{n}{'' if e else '_per_answer'}": r2(q(dev), q(f), part == "test", e) for n, q in sets.items() for e in (True, False)} | tests(f)
-    print(json.dumps(out, indent=1, default=float) if part == "dev" else "")
-    return out
+    lo, g = lambda x: x[1] > 0, {k: v["gain"] for k, v in out.items() if "gain" in v}
+    pair = lambda k: lo(g["practised"][k]) and lo(g["new_topic"][k])
+    out["supported"] = dict(M1=lo(g["new_topic"]["global_beyond_local"]), M2=lo(g["practised"]["local_beyond_global"]), M3=pair("habit_minus_both"),
+                            M4=pair("performance_beyond_habit"), M5=lo(out["time"]["difference"]), M6=lo(out["reliance"]["difference"]))
+    c = lambda x, d=2: f"{x[0]:.{d}f} [{x[1]:.{d}f}, {x[2]:.{d}f}]"
+    cols = [k for k in out if "r2" in out[k] if isinstance(out[k], dict)]
+    L = ["| Rating variance explained, % | " + " | ".join(k.replace("_", " ") for k in cols) + " |", "|---" * (len(cols) + 1) + "|",
+         "| Ratings / learners / classes | " + " | ".join(f"{out[k]['n']} / {out[k]['learners']} / {out[k]['classes']}" for k in cols) + " |"]
+    L += [f"| {'global' if m == 'globl' else m} | " + " | ".join(c(out[k]["r2"][m]) for k in cols) + " |" for m in MODELS]
+    L += [f"| Gain: {m.replace('_', ' ')} | " + " | ".join(c(out[k]["gain"][m]) for k in cols) + " |" for m in g["practised"]]
+    t, r = out["time"], out["reliance"]
+    L += ["", "| Within learner, new topics | Slope |", "|---|---|"] + [f"| {n} | {c(t[k], 3)} |" for n, k in (("20 answers before", "before"), ("20 answers after", "after"), ("Before − after (M5)", "difference"))]
+    L += ["", "| Weight on own record relative to difficulty | Ratio |", "|---|---|"] + [f"| {n} | {c(r[k])} |" for n, k in (("In confidence", "confidence"), ("In success", "success"), ("Difference (M6)", "difference"))]
+    L += ["", "Supported: " + ", ".join(f"{k} {'yes' if v else 'no'}" for k, v in out["supported"].items())]
+    if part == "test":
+        (ROOT / "results/confidence.json").write_text(json.dumps(out, indent=1)); (ROOT / "results/confidence.md").write_text("\n".join(L) + "\n")
+    print("\n".join(L))
 
 
 if __name__ == "__main__":

@@ -213,3 +213,24 @@ Eedi data: Wang, Z., et al. (2020). Instructions and guide for diagnostic questi
 The 2017 file is a third-party copy of the public release. More than half of the new-school sequences in each ASSISTments dataset come from one school. Learners on Eedi chose whether to rate. Weighting for this (G3) corrects only for what is recorded. Eedi has classes but no schools, so it tests a milder change, and many of its answers share a time stamp. For ASSISTments, confidence intervals resample learners, not schools, so they do not show how results would vary across other schools. The simulation shows how much noise alone can explain for this tutor model; it is not an exact split of noise and misreading.
 
 Lamia Islam · PUST
+
+## Where does a learner's confidence come from? (pilot)
+
+Part 6 of `PROTOCOL.md`: weights frozen on the 600 development classes, tested on 1.31 million rated answers from 29,037 learners in 2,112 other classes. These classes' ratings had been used in earlier parts to predict answers, so this is a pilot, not a clean confirmation. Tables: `results/confidence.md`.
+
+| Rating variance explained, % (each learner counts equally) | Practised topics | New topics |
+|---|---|---|
+| This question: right or wrong, difficulty | 13.2 | 12.9 |
+| + evidence on the topic (local, BKT) | 14.9 | 13.7 |
+| + record in other topics (global) | 14.4 | 14.3 |
+| + both | 15.4 | 15.1 |
+| Question + the learner's earlier ratings (habit) | 35.0 | 31.1 |
+| Everything | 35.1 | 31.6 |
+
+- **Local and global evidence each add something, but little** (0.4 to 1.5 points; M1, M2 supported). Habit explains far more (M3), and performance adds at most 0.5 points to it (M4).
+- **No sign that confidence follows recent results** (M5, the main test, **not supported**). Within a learner, the 20 answers *after* a rating relate to it as strongly as the 20 before (difference −0.014 [−0.032, 0.003]).
+- **Learners lean on their own record slightly more than success warrants** (M6 supported: ratio 1.12 in confidence, 1.04 in success, difference 0.09 [0.02, 0.16]).
+
+Checks on M5, added after seeing it fail and so exploratory (`results/confidence_check.json`): whichever window is closer in time matters more, before or after, which fits a slowly drifting state. With windows at similar distances the difference is 0.015 [−0.018, 0.045]. A planted effect of 0.05 is detected and one of 0.03 is not, so a small effect of recent results cannot be ruled out.
+
+Limits: learners chose when to rate, there is no neural data, and the data do not show when learners saw whether they were right.
