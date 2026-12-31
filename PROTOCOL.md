@@ -144,3 +144,24 @@ Written 31 December 2026, after Part 6 and its exploratory follow-up, and before
 | R5 | Global confidence: in a second task without feedback, people who did well in the first are more confident, given their accuracy in the second, and more so if they had seen their results | 95% CI of the difference in slopes above 0 |
 
 In simulations with these group sizes, R1 finds an effect of 0.01 in 92% of runs and none when there is none. The replications are much smaller, and the power of R5 was not computed. All results are reported, supported or not. There is no further round of changes to this test after the run.
+
+# Part 8: what is a pupil's confidence rating made of, and how should it be read? (Eedi)
+
+Written 31 December 2026, after developing `src/timescales.py` on all classes used so far (33,593 raters) and before computing any rating-based quantity of this part on the test learners.
+
+**Gap.** Confidence is known to carry over from trial to trial and to have a stable personal level, mostly in laboratory sessions or over some weeks. In our search we found no study that separates these parts in pupils' everyday work over months, or that asks what they mean for reading a rating.
+
+**Data.** Test: raters outside normal classes (`eedi_outside.csv`, 6,580 raters). Part 4 used the rating of the first answer in a topic to predict the second answer; no rating has been studied as an outcome. Counts and times have been looked at: 524 learners have at least 5 pairs of ratings in different topics at each of the four distances used below.
+
+**Measure.** Ratings are cleaned of the question (difficulty, right or wrong, its usual rating), with weights frozen on the used classes. Covariance is then taken between ratings by the same learner in different topics, by time apart. *Trait*: 90 days or more. *Drift*: 1–7 days minus 90+. *Session*: 5–60 minutes minus 1–7 days. *Carry-over*: under 5 minutes minus 5–60 minutes. Shares are of the total rating variance. Intervals resample classes (learners in groups above 60). With ratings shuffled within learners, drift, session and carry-over are zero on the used classes.
+
+| | Prediction | Used classes | Supported if |
+|---|---|---|---|
+| H1 (main) | Confidence has a stable part: trait above 0 | 18.9% | 95% CI above 0 |
+| H2 (main) | The personal level drifts over weeks to months: drift above 0, also after removing the learner's performance | 8.0%, 7.9% | both 95% CI above 0 |
+| H3 | Short carry-over between topics | 6.7% | 95% CI above 0 |
+| H4 | Taking away a learner's usual rating makes the bare rating a worse sign of a correct answer | AUROC −0.050 | 95% CI below 0 |
+| H5 | With difficulty and performance known, the rating improves the prediction of a correct answer | Brier −6.7 ×10⁻³ | 95% CI below 0 |
+| H6 | Knowing the learner's usual rating as well improves it further | Brier −0.9 ×10⁻³ | 95% CI below 0 |
+
+The session part (2.3% on the used classes) is reported but not tested: the sample is too small for it. All results are reported, supported or not.

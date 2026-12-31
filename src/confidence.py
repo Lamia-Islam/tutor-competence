@@ -7,7 +7,7 @@ python src/confidence.py score <dev|test>      models and tests; dev is cross-va
 Every feature uses answers from strictly earlier minutes only (order within a minute is not recorded), apart from the
 rated question itself. BKT and question difficulty come from development learners who never rated an answer.
 """
-import json, sys
+import json, pickle, sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np, pandas as pd
 import bkt
@@ -51,15 +51,17 @@ def earlier(d, keys, cols):
 
 
 def features(part):
-    m, skill, item, par = reference()
-    d = pd.read_csv(ROOT / f"data/raw/eedi{'' if part == 'dev' else '_rest'}.csv")
+    ref = RUNS / "conf_reference.pkl"
+    if not ref.exists(): RUNS.mkdir(parents=True, exist_ok=True); pickle.dump(reference(), open(ref, "wb"))
+    m, skill, item, par = pickle.load(open(ref, "rb"))
+    d = pd.read_csv(ROOT / f"data/raw/eedi{dict(dev='', test='_rest', outside='_outside')[part]}.csv")
     d = d[d.user.isin(d.user[d.rating.notna()])].reset_index(drop=True)       # already in time order within learner
     known = d.question.isin(item.index)
     p = d.question.map(item).fillna(d.skill.map(skill)).fillna(m).to_numpy()
     d["r"], d["v"], d["one"] = d.correct - p, p * (1 - p), 1.0
     d["rated"], d["rate0"] = d.rating.notna().astype(float), d.rating.fillna(0) / 100
     al, own = earlier(d, ["user"], ["r", "v", "one", "rated", "rate0"]), earlier(d, ["user", "skill"], ["r", "v", "one"])
-    f = d[["user", "cls", "school", "skill", "minute", "correct"]].copy()
+    f = d[["user", "cls", "school", "skill", "question", "minute", "correct"]].copy()
     f["known"], f["rating"], f["diff"] = known, d.rating / 100, logit(p)
     f["ability"] = (al.r - own.r) / (al.v - own.v + PRIOR)
     f["n_other"], f["n_own"], f["n_rated"] = al.one - own.one, own.one, al.rated
@@ -95,7 +97,7 @@ def features(part):
     f["correct_diff"] = f.correct * f["diff"]
     RUNS.mkdir(parents=True, exist_ok=True)
     f = f[f.rating.notna() & f.known].drop(columns="known").reset_index(drop=True); f.to_pickle(RUNS / f"conf_{part}.pkl")
-    print(part, len(f), f.user.nunique(), f.cls.nunique()); print(f.describe().T.round(3).to_string())
+    print(part, len(f), f.user.nunique(), f.cls.nunique())
 
 
 def ols(X, y, w):
