@@ -18,3 +18,7 @@ Development results: evidence 11%, stable 19%, drift 5%, carry-over 8%, remainde
 | T6 | The reliability forecast is useful but optimistic: over datasets it correlates with the agreement seen between a person's first and last 25 ratings, and exceeds it by less than 0.15 on average | correlation above 0.5 and mean error between −0.15 and 0.05 |
 
 T5 is partly expected from arithmetic: when level and accuracy go together, the level is informative. Its use is to say when to subtract. All results are reported, supported or not, and the test is run once. If a program error forces a rerun, it is described here.
+
+## Results (added after the run)
+
+Run once, on 81 datasets; none failed. T1 to T6 were all supported (numbers in `../README.md`, `confirmation_summary.json`). Checks added afterwards (`robust.py`) are exploratory: with each person's ratings in random order, drift is 0.0 and carry-over −0.0; without three datasets with mixed or unusual scale coding, T1 is 13.3 [7.9, 18.7]; with personal reactions to conditions counted as evidence, it is 9.9 [3.8, 15.9].
