@@ -244,3 +244,19 @@ M5 failed and stays failed. Its 20 answers spanned a median of about a week, so 
 - **Other topics:** no clear extra weight on the past (index 0.053 [−0.011, 0.116]).
 
 The untouched Eedi learners hold only about 10,000 such pairs, which gives 15% power for a gap of 0.009. About 92,000 would be needed for 80%. Their answers and ratings were therefore left unanalysed. A confirmation needs other data, ideally with feedback at a known time.
+
+### Does seeing a result change confidence? (assigned feedback, protocol fixed first)
+
+Part 7 of `PROTOCOL.md`, on the open Confidence Database. This is a new, narrower prediction than M5, which stays failed. Slopes are on a 0–1 rating scale; the difference is feedback minus no feedback. Tables: `results/feedback.md`.
+
+| | Prediction | Result | |
+|---|---|---|---|
+| R1 (main) | The previous result matters more with feedback (443 people, assigned at random) | 0.020 [0.011, 0.028] | **supported** |
+| R2 | The next, unseen result shows no such difference | 0.011 [0.003, 0.019]; past minus future 0.009 [−0.002, 0.020] | **not supported** |
+| R3 | R1 holds elsewhere | Haddara 2: 0.010 [0.002, 0.017]; Siedlecka: 0.022 [0.006, 0.039]; Kantner: 0.024 [−0.004, 0.053] | 2 of 3 |
+| R4 | The last five results together matter more with feedback | 0.049 [0.031, 0.067] | supported |
+| R5 | Seeing results in one task shapes confidence in a second task | 0.073 [−0.462, 0.651] | not supported; too imprecise to say |
+
+R2 matters: about half of the one-step effect also appears for a result nobody had seen, so R1 alone does not isolate an effect of seeing results. The cause is unknown. One guess, that recent results predict the next one, was checked and does not explain it (`results/feedback_check.json`). In that same exploratory check, the last five results still outweigh the next five in the main study (0.031 [0.005, 0.056]) and in Kantner's memory task (0.129 [0.040, 0.225]), but not clearly in the other two.
+
+Siedlecka et al. had already reported the effect in their own data, so that row is a check of the method. The tasks are laboratory perception and word memory, not school learning.
