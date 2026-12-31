@@ -68,7 +68,7 @@ def tables(where, tutor, seed, D):
     ev = pd.concat([D[3], e.assign(item=e.item + 10 ** 9)], ignore_index=True)
     info = c.per_row(ev, c.rates(ev, set(old.user))).iloc[len(D[3]):].reset_index(drop=True)
     r = pickle.load(open(RUNS / f"new_{tutor}_{seed}.pkl", "rb"))
-    T = c.apply(c.lines(r["X"], r["P"], r["M"], r["rows"], info), m)
+    T = c.apply(c.lines(r["X"], r["P"], r["M"], r["rows"].astype(int), info), m)
     return T.assign(unit=r["meta"].cls.to_numpy()[T.i], school="new")
 
 
@@ -97,13 +97,13 @@ def score(where, tutor):
         pc = lambda a, b: 100 * (v[a] - v[b]) / v["raw"]
         return dict(brier=v["raw"], brier_context=v["context"], old_gain=pc("old", "raw"), L1=pc("context", "old"), L2=pc("context", "raw"), item_gain=pc("item", "raw"), L3=pc("context", "item"),
                     L4=pc("context", "no_tutor"), mis_raw=100 * v["mis_raw"], chance_raw=100 * v["chance_raw"], mis_context=100 * v["mis_context"], chance_context=100 * v["chance_context"],
-                    excess_raw=100 * ex["raw"], excess_context=100 * ex["context"], L5=100 * (ex["context"] - ex["raw"]))
+                    excess_raw=100 * ex["raw"], excess_context=100 * ex["context"], excess_change=100 * (ex["context"] - ex["raw"]))
     s, n = Q.groupby("unit")[num].sum().to_numpy(), Q.groupby("unit").size().to_numpy()
     ix = np.random.default_rng(9).integers(0, len(n), (B, len(n)))
     pt, bs = stats(s.sum(0) / n.sum()), stats(s[ix].sum(1) / n[ix].sum(1)[:, None])
     v = {k: [float(pt[k])] + np.percentile(bs[k], [2.5, 97.5]).tolist() for k in pt}
     sch = {str(a): dict(n=len(x), old=float(100 * (x.old - x.raw).mean() / x.raw.mean()), context=float(100 * (x.context - x.raw).mean() / x.raw.mean())) for a, x in Q.groupby("school")}
-    ok = dict(L1=v["L1"][2] < 0, L2=v["L2"][2] < -5, L3=v["L3"][2] < 0, L4=v["L4"][2] < 0, L5=v["L5"][2] < 0)
+    ok = dict(L1=v["L1"][2] < 0, L2=v["L2"][2] < -5, L3=v["L3"][2] < 0, L4=v["L4"][2] < 0, L5=v["excess_context"][1] > 0)
     if where.startswith("as"): ok["L6"] = all(x["context"] < min(0, x["old"]) for x in sch.values())
     r = dict(where=where, tutor=tutor, n=len(Q), units=len(n), value=v, per_school=sch, supported={k: bool(x) for k, x in ok.items()})
     json.dump(r, open(RUNS / f"stronger_{where}_{tutor}.json", "w"))
@@ -113,3 +113,14 @@ def score(where, tutor):
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a: dict(predict=lambda: predict(a[1], int(a[2])), score=lambda: score(a[1], a[2]))[a[0]]()
+    else:
+        R = [json.load(open(RUNS / f"stronger_{w}_{t}.json")) for w in ("new", "as2009", "as2017") for t in ("bkt", "pfa", "dkt")]
+        votes = {k: f"{sum(r['supported'].get(k, False) for r in R)} of {sum(k in r['supported'] for r in R)}" for k in ("L1", "L2", "L3", "L4", "L5", "L6")}
+        json.dump(dict(settings=R, supported=votes), open(ROOT / "results/stronger.json", "w"), indent=1)
+        g = lambda r, k: "{:+.1f} [{:+.1f}, {:+.1f}]".format(*r["value"][k]); pr = lambda r, k: f"{r['value'][k][0]:.1f}"
+        L = ["Changes in % of the tutor's Brier score, 95% intervals. Negative is better.", "",
+             "| Setting | Sequences | Tutor's Brier | Old correction | New correction (L2) | New vs old (L1) | Question difficulty alone | Learner information adds (L3) | Tutor adds (L4) | Misread % before (chance) | after (chance) | Excess after (L5) |", "|---" * 12 + "|"]
+        for r in R:
+            L.append(f"| {dict(new='Eedi, new learners', as2009='ASSISTments 2009', as2017='ASSISTments 2017')[r['where']]} {r['tutor'].upper()} | {r['n']} | {r['value']['brier'][0]:.3f} | {g(r, 'old_gain')} | {g(r, 'L2')} | {g(r, 'L1')} | {g(r, 'item_gain')} | {g(r, 'L3')} | {g(r, 'L4')} | {pr(r, 'mis_raw')} ({pr(r, 'chance_raw')}) | {pr(r, 'mis_context')} ({pr(r, 'chance_context')}) | {g(r, 'excess_context')} |")
+        L += ["", "Supported: " + ", ".join(f"{k} {v}" for k, v in votes.items())]
+        (ROOT / "results/stronger.md").write_text("\n".join(L) + "\n"); print("\n".join(L))

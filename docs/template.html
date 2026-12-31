@@ -136,7 +136,7 @@ footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--rule);
   <header class="top">
     <span class="eyebrow">Lamia Islam · ASSISTments 2009 and 2017, Eedi</span>
     <h1>Does the tutor know when it is out of its depth?</h1>
-    <p class="lede">An adaptive tutor guesses what each learner knows. I tested whether it can tell, from a learner's first five answers, when that guess is wrong, and what helps. <b>Tutors do misread some learners, the signs are faint, and small corrections beat bold ones.</b></p>
+    <p class="lede">An adaptive tutor guesses what each learner knows. I tested whether it can tell, from a learner's first five answers, when that guess is wrong, and what helps. <b>Tutors do misread some learners, and the signs are faint. Knowing how hard each question is and how the learner did in other topics makes predictions clearly better, but it does not end the misreading.</b></p>
     <nav class="tabs" aria-label="Views">
       <a href="#pilot">Findings</a>
       <a href="#four-settings">One question, four settings</a>
@@ -193,9 +193,22 @@ footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--rule);
 
     <div class="fig">
       <div class="fig-head">
+        <span class="eyebrow">Can the gain be larger?</span>
+        <h2>Yes: knowing the question and the learner's record cuts the error by 3–10%</h2>
+        <p class="caption">The small correction sees only five answers. A stronger one also uses how hard each question is and how the learner did in other topics. It was developed on 600 Eedi classes, fixed, then tested on 15,000 other Eedi learners and on both ASSISTments datasets. More than half of the gain on Eedi and ASSISTments 2017 comes from question difficulty, which is a well-known idea; the second chart shows what knowing the learner adds on top.</p>
+      </div>
+      <div class="two">
+        <div class="panel"><h3>Change in the tutor's error</h3><div class="legend" style="margin-bottom:6px"><span class="key"><span class="sw dot" style="background:var(--neutral)"></span>small correction</span><span class="key"><span class="sw dot" style="background:var(--evidence)"></span>stronger correction</span></div><div class="flex" id="c-strong"></div></div>
+        <div class="panel"><h3>Part added by knowing the learner</h3><div class="legend" style="margin-bottom:6px"><span class="key"><span class="sw dot" style="background:var(--evidence)"></span>beyond question difficulty</span></div><div class="flex" id="c-learner-part"></div></div>
+      </div>
+      <p class="note"><b>What it does not fix.</b> Misread learners do not disappear. After the stronger correction <span id="s-mis"></span> of sequences are still misread, against <span id="s-ch"></span> by chance, and on Eedi the share even rises a little. One small ASSISTments school got worse with all three tutors: its learners had no record in other topics.</p>
+    </div>
+
+    <div class="fig">
+      <div class="fig-head">
         <span class="eyebrow">Does asking help?</span>
         <h2>A learner's own confidence rating helps, mostly by revealing general ability</h2>
-        <p class="caption">Eedi lets learners rate how sure they are of an answer. The correction was frozen, then tested on <span id="r-n"></span> new learners. Adding the rating improved all three tutors. But once the tutor knows how the learner did in other topics, most of that gain disappears for BKT and PFA. Change in Brier score ×10⁻³; longer bars to the left are better. The bars use the <span id="r-m"></span> learners with enough earlier answers.</p>
+        <p class="caption">Eedi lets learners rate how sure they are of an answer. The correction was frozen, then tested on <span id="r-n"></span> new learners. Adding the rating improved all three tutors. But once the tutor knows how the learner did in other topics, most of that gain disappears for BKT and PFA. Change in Brier score ×10⁻³; longer bars to the left are better. The bars use the <span id="r-m"></span> learners with enough earlier answers. On top of the stronger correction above, the rating still helps, but by only <span id="r-c"></span> of the error.</p>
       </div>
       <div class="panel"><div class="flex" id="c-ask"></div></div>
     </div>
@@ -213,7 +226,7 @@ footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--rule);
       <div class="fig-head">
         <span class="eyebrow">Scorecard</span>
         <h2>What held and what failed</h2>
-        <p class="caption">Predictions and pass rules were written down before each run. Counts are dataset and tutor pairs outside the one that suggested the prediction (8 in all), or the three tutors on Eedi.</p>
+        <p class="caption">Predictions and pass rules were written down before each run. Counts are dataset and tutor pairs: 8 for the first checks, which leave out the pair that suggested them, 9 for the stronger correction, or the three tutors on Eedi.</p>
       </div>
       <div class="panel"><ul class="score" id="score"></ul></div>
     </div>
@@ -247,7 +260,7 @@ footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--rule);
 
   <footer>
     <span>Lamia Islam · B.Sc. ICE, PUST · interests: adaptive learning systems, learner modelling, evaluation validity</span>
-    <span>Data: ASSISTments 2009–2010 and 2017 (public); Eedi, NeurIPS 2020 Education Challenge, CC BY-NC-ND 4.0. Only aggregate Eedi results are shown.</span>
+    <span>Data: ASSISTments 2009–2010 and 2017 (public); Eedi, from the dataset released for the NeurIPS 2020 Education Challenge (CC BY-NC-ND 4.0). Only aggregate Eedi results are shown.</span>
   </footer>
 </div>
 <div class="tip" id="tip" hidden></div>
@@ -274,11 +287,11 @@ const RT = DATA.rating, RA = DATA.rating_ability, CS = DATA.cold_start, DT = DAT
 const sg = (v, d = 1) => { const s = Math.abs(v).toFixed(d); return (+s === 0 ? "" : v > 0 ? "+" : "−") + s; };
 const range = (a, f) => { const lo = f(Math.min(...a)), hi = f(Math.max(...a)); return lo === hi ? lo : `${lo}–${hi}`; };
 const p1 = (v) => (100 * v).toFixed(1);
-const helps = R.filter(r => r.recal_early[2] < 0).length;
+const ST = DATA.stronger;
 $("#findings").innerHTML = [
   { tag: "Misreading is real", num: `${range(R.map(r => r.misfit[0]), p1)}% <small>vs ${range(R.map(r => r.chance), p1)}%</small>`, p: "Sequences the tutor gets clearly wrong, against what chance alone gives. Above chance in all 9 settings." },
   { tag: "Full trust in 5 answers", num: `${R.filter(r => r.full_fit[1] > 0).length} of 9 <small>worse</small>`, p: "Refitting the tutor to a learner's first five answers made later predictions worse everywhere." },
-  { tag: "Small correction", num: `${helps} of 9 <small>better</small>`, p: "It helps BKT and DKT in every dataset, but PFA in only one of three. The gains are small: under 2% of the error." },
+  { tag: "Stronger correction", num: `${range(ST.map(r => -r.L2[0]), (v) => v.toFixed(1))}% <small>less error</small>`, p: "It knows question difficulty and the learner's record. Better in all 9 settings; the small five-answer correction gave under 2%." },
   { tag: "Finding who is misread", num: `${range(TU.map(k => DT[k].misfit.auroc), f2)} <small>AUROC</small>`, p: "All signals combined on Eedi, by tutor; 0.5 is chance. Clearly better than single scores for BKT and PFA, but not reliable for one learner." },
 ].map(x => `<div class="finding"><span class="tag">${x.tag}</span><span class="num">${x.num}</span><p>${x.p}</p></div>`).join("");
 
@@ -341,7 +354,7 @@ function chart(id, groups, o) {
         el("circle", { cx: X(q.v[0]), cy: c, r: 5, fill: col, stroke: "var(--panel)", "stroke-width": 2 }, s);
       }
       txt(s, W, c + 4, o.fmt(q.v[0]), { "text-anchor": "end", "font-size": 12.5, fill: "var(--ink)", "font-weight": 600 });
-      hover(el("rect", { x: 0, y, width: W, height: rh, fill: "transparent" }, s), `<b>${g.name ? g.name + " · " : ""}${q.label}</b><br><span class="mono">${o.fmt(q.v[0])}<br>95% interval ${o.fmt(q.v[1])} to ${o.fmt(q.v[2])}${q.ref !== undefined ? `<br>simulated ${o.fmt(q.ref)}` : ""}</span>`);
+      hover(el("rect", { x: 0, y, width: W, height: rh, fill: "transparent" }, s), `<b>${g.name ? g.name + " · " : ""}${q.label}</b><br><span class="mono">${o.fmt(q.v[0])}<br>95% interval ${o.fmt(q.v[1])} to ${o.fmt(q.v[2])}${q.ref !== undefined ? `<br>${q.refName || "simulated"} ${o.fmt(q.ref)}` : ""}</span>`);
       y += rh;
     }
   }
@@ -353,12 +366,18 @@ function drawAll() {
   chart("#c-misfit", bySet("misfit", "chance"), { ticks: [.06, .08, .1, .12, .14, .16], tick: (v) => Math.round(v * 100) + "%", fmt: (v) => p1(v) + "%", axis: "sequences the tutor gets clearly wrong", label: "Misread share by dataset and tutor, real against simulated learners" });
   chart("#c-full", bySet("full_fit"), { ticks: [-10, 0, 10, 20, 30, 40], tick: (v) => sg(v, 0) || "0", fmt: (v) => sg(v), axis: AXIS, right: 48, label: "Effect of a full refit" });
   chart("#c-small", bySet("recal_early"), { ticks: [-4, -3, -2, -1, 0, 1], tick: (v) => sg(v, 0) || "0", fmt: (v) => sg(v, 2), axis: AXIS, right: 48, label: "Effect of the small correction" });
+  const strong = (k, ref) => [["new", "Eedi, new learners"], ["as2009", DS.as2009], ["as2017", DS.as2017]].map(([w, name]) => ({ name, rows: ST.filter(r => r.where === w).map(r => ({ label: r.tutor.toUpperCase(), v: r[k], ref: ref ? r[ref][0] : undefined, refName: "small correction" })) }));
+  const PCT = { fmt: (v) => sg(v) + "%", tick: (v) => (sg(v, 0) || "0") + "%", axis: "change in Brier score (left = better)", right: 52 };
+  chart("#c-strong", strong("L2", "old_gain"), { ...PCT, ticks: [-12, -9, -6, -3, 0], label: "Gain of the small and the stronger correction" });
+  chart("#c-learner-part", strong("L3"), { ...PCT, ticks: [-5, -4, -3, -2, -1, 0], label: "Gain from knowing the learner beyond question difficulty" });
   chart("#c-ask", TU.map(k => ({ name: k.toUpperCase(), rows: [
     { label: "Rating", v: RA[k].rating_alone }, { label: "Record in other topics", v: RA[k].ability_alone, col: "var(--neutral)" }, { label: "Rating, record known", v: RA[k].rating_beyond_ability }] })),
     { ticks: [-6, -4, -2, 0], tick: (v) => sg(v, 0) || "0", fmt: (v) => sg(v, 2), axis: AXIS, left: 158, right: 52, bars: true, label: "What the rating and the record add" });
   chart("#c-cold", [{ rows: [["0", "0 answers"], ["1-9", "1–9 answers"], ["10-49", "10–49 answers"], ["50+", "50+ answers"], ["all", "Everyone"], ["ipw", "Reweighted"]].map(([h, l]) => ({ label: l, v: [CS[ct].gain[h], ...CS[ct].ci[h]], col: h === "all" || h === "ipw" ? "var(--neutral)" : undefined })) }],
     { ticks: [-4, -3, -2, -1, 0, 1], tick: (v) => sg(v, 0) || "0", fmt: (v) => sg(v, 2), axis: AXIS, left: 108, right: 52, label: "Gain from one rating by earlier answers" });
 }
+$("#s-mis").textContent = range(ST.map(r => r.mis_context[0]), (v) => v.toFixed(1)) + "%"; $("#s-ch").textContent = range(ST.map(r => r.chance_context[0]), (v) => v.toFixed(1)) + "%";
+$("#r-c").textContent = range(TU.map(k => -DATA.rating_context[k].rating_beyond_context[0]), f2) + "%";
 $("#r-n").textContent = RT.bkt.learners.toLocaleString("en"); $("#r-m").textContent = RA.bkt.learners.toLocaleString("en");
 $("#tpick").innerHTML = TU.map(k => `<button type="button" data-k="${k}" aria-pressed="${k === ct}">${k.toUpperCase()}</button>`).join("");
 $("#tpick").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; ct = b.dataset.k; document.querySelectorAll("#tpick button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawAll(); });
@@ -367,6 +386,11 @@ $("#score").innerHTML = [
   ["yes", "Held 8 of 8", "Real misreading exists", "More misread sequences than chance gives."],
   ["yes", "Held 8 of 8", "Fitting fully to five answers does harm", ""],
   ["yes", "Held 6 of 8", "A small learned correction helps", "It failed for PFA on ASSISTments 2009 and on Eedi."],
+  ["yes", "Held 9 of 9", "A correction that knows the question and the learner's record beats the small one", "Tested after it was fixed on other classes."],
+  ["yes", "Held 9 of 9", "Knowing the learner adds to knowing the question", "By 1.5–3.4% of the error."],
+  ["yes", "Held 9 of 9", "Better predictions do not end misreading", "The misread share stays above chance."],
+  ["part", "Held 6 of 9", "The stronger correction cuts the error by more than 5%", "Not on ASSISTments 2009."],
+  ["part", "Held 3 of 6", "It helps in every held-out school", "All of 2017; on 2009 one small school got worse with every tutor, a second with two."],
   ["yes", "Held 3 of 3", "The learner's rating improves the correction", "Confirmed on new learners with everything frozen."],
   ["part", "Held 1 of 3", "The rating is about this topic, not general confidence", "Only for DKT."],
   ["part", "Held 2 of 3", "The rating helps learners with no history", "All three were required, so I do not claim it."],
@@ -393,7 +417,7 @@ const SETTINGS = [
     p: "Three robots search a collapsed building guided by a shared belief of where survivors are. The belief helps in open space but misleads in rubble, because it spreads through walls; a geodesic version partly corrects it.",
     viz: `<span class="small">ROS 2 Humble, Gazebo Fortress. Effect depends on the environment.</span>` },
   { title: "Does the tutor know when it is out of its depth?", tags: ["Detection", "Decision", "this page"], next: true,
-    p: "The same question for a learner model, on three datasets and three tutors. Misreading is real but hard to spot, full trust in a few answers does harm, and small corrections usually help. Asking learners how sure they are helps a little. The next step is an experiment that asks them directly.",
+    p: "The same question for a learner model, on three datasets and three tutors. Misreading is real but hard to spot, full trust in a few answers does harm, and knowing the question and the learner's record cuts the error by 3–10% without ending the misreading. Asking learners how sure they are helps a little. The next step is an experiment that asks them directly.",
     viz: barsHTML([{ l: "Best single score", v: DATA.best_single, t: f2(DATA.best_single), c: "var(--neutral)" }, { l: "All signals", v: Math.max(...TU.map(k => DT[k].misfit.auroc)), t: f2(Math.max(...TU.map(k => DT[k].misfit.auroc))), c: "var(--evidence)" }], 1) + `<span class="small">Highest AUROC over the three tutors for spotting misread sequences, Eedi</span>` },
 ];
 $("#settings").innerHTML = SETTINGS.map(x => `<article class="setting ${x.next ? "next" : ""}"><div class="body"><div class="meta">${x.tags.map(t => `<span class="chip">${t}</span>`).join("")}</div><h3>${x.title}</h3><p>${x.p}</p></div><div>${x.viz}</div></article>`).join("");
@@ -406,8 +430,9 @@ const MD = [
   ["Misread", "The summed error over the later answers is more than 1.645 standard errors from zero, given the tutor's own probabilities."],
   ["Chance level", "Learners are simulated from the fitted tutor, so the tutor is right about them by construction. Whatever they show is noise."],
   ["Small correction", "A logistic layer on the tutor's prediction and its early error on this learner, fitted on familiar learners held back from training."],
+  ["Stronger correction", "A logistic layer with four inputs: the tutor's prediction, the question's difficulty against its topic (from training learners), the learner's error on the first 5 answers after allowing for difficulty, and their difficulty-adjusted record in other topics up to then."],
   ["Ratings", "Mean rating over the first five answers, for sequences with at least three rated. Weights fitted on the first 600 classes, tested on 1,462 others."],
-  ["Predictions first", "Rules for the replication, Eedi, rating and history tests were written before each run. The test of ability against rating and the combined detector came after seeing results and are exploratory."],
+  ["Predictions first", "Rules for the replication, Eedi, rating, history and stronger-correction tests were written before each run. The tests of the rating against ability and on top of the stronger correction, and the combined detector, came after seeing results and are exploratory."],
   ["Uncertainty", "95% bootstrap intervals, resampling learners for ASSISTments and classes for Eedi."],
 ];
 $("#mdl").innerHTML = MD.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
@@ -415,7 +440,10 @@ $("#tbl").innerHTML = `<thead><tr><th>Setting</th><th class="n">Sequences</th><t
   R.map(r => `<tr><td>${DS[r.dataset]} · ${r.tutor.toUpperCase()}</td><td class="n">${r.n.toLocaleString("en")}</td><td class="n">${f3(r.brier)}</td><td class="n">${p1(r.misfit[0])}%</td><td class="n">${p1(r.chance)}%</td>${r.auc.map(v => `<td class="n">${f2(v)}</td>`).join("")}<td class="n">${sg(r.full_fit[0])}</td><td class="n">${sg(r.recal_early[0], 2)}</td></tr>`).join("") + `</tbody>`;
 $("#limits").innerHTML = [
   "No learner was asked anything by this study. Those who rated their answers on Eedi chose to. Weighting corrects only for what is recorded.",
-  "The gains are small. After five answers and with the learner's record known, the rating improves the error by about 0.1% or less.",
+  "Much of the larger gain comes from question difficulty, which these three tutors ignore. A tutor that already models it would gain less; none was tested here.",
+  "The stronger correction needs questions that other learners have answered and, for its full effect, a learner with a record. Without a record it can do harm, as in one small school.",
+  "It improves the predictions, not the detection of misread learners. That is still unreliable for a single learner.",
+  "What asking adds is small: about 0.1% of the error or less once the learner's record is known.",
   "Eedi has classes but no schools, so it tests a milder change. Many of its answers share a time stamp; results were repeated on sequences with a clear order.",
   "On ASSISTments, more than half of the held-out sequences come from one school, and intervals do not show how results would vary across other schools.",
   "The study measures predictions, not learning. Whether better predictions help learners is untested.",

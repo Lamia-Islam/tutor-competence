@@ -114,6 +114,32 @@ So the gain does not come only from the measured differences between those who r
 
 **Finding misread learners with every signal at once** (exploratory, `results/detector.json`). A boosted-tree detector trained on other classes, using scores, topic, record and rating together, reaches AUROC 0.65 (BKT), 0.63 (PFA) and 0.57 (DKT) for misreading, against 0.49–0.56 for the single scores. In its top tenth, 15–25% of sequences are misread, against 10–13% overall. Better, still far from reliable for single learners.
 
+## Making the gain larger: question difficulty and the learner's record
+
+Part 5 of `PROTOCOL.md`, committed before the test. The corrections above see only five answers and improve the Brier score by 2% at most. The stronger one is still a logistic model, with four inputs: the tutor's logit, the question's difficulty against its topic, the learner's difficulty-adjusted error on the first 5 answers, and their difficulty-adjusted record in other topics. It was developed on the 600 Eedi classes, then fixed. The Eedi test uses 15,000 other learners (54,004 sequences, 3,205 classes). Changes are in % of the tutor's Brier score; intervals are in `results/stronger.md`.
+
+| | BKT | PFA | DKT |
+|---|---|---|---|
+| Eedi, new learners: old → new correction | −0.4 → **−9.8** | 0.0 → **−9.2** | −0.2 → **−7.2** |
+| ASSISTments 2009 | −1.0 → **−4.5** | +0.1 → **−2.8** | −1.7 → **−4.8** |
+| ASSISTments 2017 | −0.4 → **−8.8** | −0.4 → **−8.8** | −0.4 → **−6.3** |
+
+| Prediction | Supported | |
+|---|---|---|
+| L1 The new correction beats the old one | 9 of 9 | |
+| L2 It improves the tutor by more than 5% | 6 of 9 | not on ASSISTments 2009 |
+| L3 Knowing the learner adds to knowing the question | 9 of 9 | 1.5–3.4% |
+| L4 The tutor's own prediction is still needed | 9 of 9 | 1.0–6.4% |
+| L5 Misreading stays above chance after the correction | 9 of 9 | 11.1–14.1% of sequences, against 8.4–9.4% by chance |
+| L6 It helps in every held-out school | 3 of 6 | all of 2017; not 2009 |
+
+What this does and does not show:
+- On Eedi and ASSISTments 2017 most of the gain comes from question difficulty. That idea is well known (item response theory); these three tutors ignore it, and a tutor that already models it would gain less. None was tested here.
+- **Better predictions are not better self-knowledge.** The misread share does not fall. On the new Eedi learners it rises, by 0.7 to 2.2 points.
+- In 2009, school 5307 gets worse with all three tutors (+2.4 to +7.8%). Its 148 learners each have a single sequence and no record in other topics, and its questions were easier for them than estimated. School 5448 also gets worse with PFA and DKT.
+- Chance here is computed from the predicted probabilities directly, so it differs slightly from the simulated learners in Parts 1 and 2.
+- The learner's rating still adds something on top (exploratory, Part 3 learners, `results/rating_context.json`), but only 0.06–0.10% of the Brier score.
+
 **Next:** an experiment in which learners are asked, instead of choosing, to rate. Logged data cannot settle that.
 
 ## Reproduce
@@ -149,7 +175,13 @@ python src/prepare_eedi.py <unzipped data folder> outside
 python src/cold_start.py dkt 0         # bkt 0, pfa 0, dkt 0-4; at most 2 at a time with 16 GB memory
 python src/cold_start.py
 python src/detector.py
-python src/build_site.py       # writes docs/index.html
+
+# stronger correction
+python src/stronger.py predict dkt 0   # bkt 0, pfa 0, dkt 0-4
+python src/stronger.py score new dkt   # new, as2009, as2017 for each tutor
+python src/stronger.py
+python src/rating_context.py dkt       # each tutor, then once without arguments
+python src/build_site.py               # writes docs/index.html
 ```
 
 A clean re-run reproduces `results/summary.json`, `results/shrinkage_check.json` and `docs/index.html` exactly (checked 20 November 2026). Two runs of `src/noise_check.py` gave the same `results/noise_check.json` (31 December 2026).
@@ -173,6 +205,7 @@ Eedi data: Wang, Z., et al. (2020). Instructions and guide for diagnostic questi
 - `src/prepare_eedi.py`: draws the Eedi sample
 - `src/confirm_rating.py`, `src/rating_or_ability.py`: learner confidence ratings on new classes
 - `src/cold_start.py`, `src/detector.py`: ratings by length of history; combined detector
+- `src/context.py`, `src/stronger.py`, `src/rating_context.py`: correction with question difficulty and record in other topics
 - `src/build_site.py`: injects results into `docs/template.html` → `docs/index.html`
 
 ## Limits

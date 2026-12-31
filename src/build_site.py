@@ -12,6 +12,8 @@ data["settings"] = [dict(dataset=r["dataset"], tutor=r["tutor"], n=r["n"], brier
                          full_fit=three(r, "full_fit"), recal_early=three(r, "recal_early"), auc=[r["real"]["misfit|" + s] for s in ("evidence", "confidence", "accuracy")]) for r in settings]
 data["best_single"] = max(v for r in data["settings"] if r["dataset"] == "eedi" for v in r["auc"])
 data["rating"] = {k: dict(learners=v["learners"]) for k, v in get("rating").items()}
+data["stronger"] = [dict(where=r["where"], tutor=r["tutor"], **{k: r["value"][k] for k in ("old_gain", "L2", "L3", "mis_context", "chance_context")}) for r in get("stronger")["settings"]]
+data["rating_context"] = get("rating_context")
 data["rating_ability"], data["detector"] = get("rating_ability"), get("detector")
 data["cold_start"] = {k: dict(gain=v["gain"], ci=v["ci"]) for k, v in get("cold_start").items()}
 body = (ROOT / "docs/template.html").read_text().replace("/*DATA*/null", json.dumps(data, separators=(",", ":")))

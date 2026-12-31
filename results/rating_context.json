@@ -1,0 +1,59 @@
+{
+ "bkt": {
+  "n": 33355,
+  "classes": 1462,
+  "rating_beyond_old": [
+   -0.365,
+   -0.436,
+   -0.298
+  ],
+  "rating_beyond_context": [
+   -0.098,
+   -0.129,
+   -0.069
+  ],
+  "context_vs_tutor": [
+   -11.4,
+   -11.818,
+   -10.964
+  ]
+ },
+ "pfa": {
+  "n": 33355,
+  "classes": 1462,
+  "rating_beyond_old": [
+   -0.291,
+   -0.353,
+   -0.235
+  ],
+  "rating_beyond_context": [
+   -0.059,
+   -0.083,
+   -0.037
+  ],
+  "context_vs_tutor": [
+   -10.473,
+   -10.888,
+   -10.021
+  ]
+ },
+ "dkt": {
+  "n": 33355,
+  "classes": 1462,
+  "rating_beyond_old": [
+   -0.166,
+   -0.204,
+   -0.13
+  ],
+  "rating_beyond_context": [
+   -0.072,
+   -0.1,
+   -0.046
+  ],
+  "context_vs_tutor": [
+   -8.64,
+   -9.022,
+   -8.245
+  ]
+ }
+}
