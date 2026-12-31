@@ -1,0 +1,181 @@
+name,lab,listed,domain,type,scale,use,people,median_ratings,levels,low,high,accuracy,evidence,sessions,reason,part
+Adler_2018_Expt1,adler,True,other,confidence rating,4-point,True,11.0,4320.0,4.0,1.0,4.0,0.635,Stimulus Difficulty Orientation Task,1.0,,confirmation
+Adler_2018_Expt2,adler,True,other,confidence rating,4-point,False,,,,,,,,,fewer than 10 people with 150 ratings,
+Adler_2018_Expt3,adler,True,other,confidence rating,4-point,True,15.0,3240.0,4.0,1.0,4.0,0.635,Stimulus Difficulty Orientation,1.0,,confirmation
+AguilarLleyda_2018,aguilarlleyda,True,perception,confidence rating,continuous (50-100),False,,,,,,,,,no single confidence column,
+AguilarLleyda_unpub,aguilarlleyda,True,perception,confidence rating,continuous (50-100),False,,,,,,,,,no single confidence column,
+Akdogan_2017_Exp1,akdogan,True,perception,confidence rating + direction of error judgment,3-point,False,,,,,,,,,not a confidence rating,
+Akdogan_2017_Exp2,akdogan,True,perception,confidence rating + direction of error judgment,3-point,False,,,,,,,,,not a confidence rating,
+Akdogan_2017_Exp3,akdogan,True,perception,confidence rating + direction of error judgment,3-point,False,,,,,,,,,not a confidence rating,
+Akdogan_2017_Exp4,akdogan,True,perception,confidence rating + direction of error judgment,3-point,False,,,,,,,,,not a confidence rating,
+Arbuzova_2021_expt1,arbuzova,True,other,confidence rating,continuous (0-100),True,41.0,286.0,101.0,0.0,100.0,0.71,Stimulus Difference Condition,1.0,,confirmation
+Arbuzova_2021_expt2,arbuzova,True,other,confidence rating,6-point,True,43.0,1142.0,6.0,1.0,6.0,0.715,Stimulus Difference Condition Task,1.0,,confirmation
+Arbuzova_unpub_3,arbuzova,True,other,Confidence rating,4-point,True,41.0,747.0,4.0,1.0,4.0,0.714,Stimulus Difficulty Task,1.0,,confirmation
+Bang_2019_Exp1,bang,True,perception,confidence rating,4-point,True,12.0,3523.0,4.0,1.0,4.0,0.781,Stimulus SN Condition,7.0,,confirmation
+Bang_2019_Exp2,bang,True,perception,confidence rating,4-point,True,201.0,200.0,4.0,1.0,4.0,0.727,Stimulus Task,1.0,,confirmation
+Bocheva_unpub_Expt1,bocheva,True,perception,confidence rating,4-point,True,45.0,1000.0,4.0,1.0,4.0,0.761,Stimulus Contrast Condition,1.0,,development
+Bocheva_unpub_Expt2,bocheva,True,perception,confidence rating,4-point,True,51.0,1000.0,4.0,1.0,4.0,0.735,Stimulus Contrast Condition,1.0,,development
+CalderTravis_unpub,caldertravis,True,perception,confidence rating,continuous (-90 to 90),False,,,,,,,,,signed or coded confidence,
+Chandravadia_2020,chandravadia,True,memory,confidence rating,3-point,False,,,,,,,,,fewer than 10 people with 150 ratings,
+Charalampaki_unpub_1,charalampaki,True,other,confidence rating,continuous (0-100),True,41.0,544.0,15600.0,0.0,100.0,,Stimulus Difficulty Condition,1.0,,confirmation
+Chetverikov_2014_exp3,chetverikov,True,perception,confidence rating,continuous (0-100),False,,,,,,,,,fewer than 10 people with 150 ratings,
+Chetverikov_2014_exp4,chetverikov,True,perception,confidence rating,continuous (0-100),False,,,,,,,,,fewer than 10 people with 150 ratings,
+Clark_2018,clark,True,perception,confidence rating,2-point,False,,,,,,,,,fewer than 10 people with 150 ratings,
+Clark_unpub,clark,True,perception,confidence rating,11-point,True,16.0,300.0,11.0,50.0,100.0,0.838,Stimulus Peak_Velocity Task,1.0,,confirmation
+Constant_2022,constant,True,other,confidence rating,discrete (1-6),True,47.0,195.0,6.0,1.0,6.0,0.639,Stimulus Noise Difficulty,1.0,,confirmation
+Denison_2018,denison,True,other,confidence rating,4-point,True,12.0,2160.0,4.0,1.0,4.0,0.666,Stimulus Difficulty Orientation,1.0,,confirmation
+Desender_2014,desender,True,other,subjective difficulty,2-point,False,,,,,,,,,not a confidence rating,
+Desender_2016,desender,True,other,subjective difficulty,2-point,False,,,,,,,,,not a confidence rating,
+Desender_2018_Exp1,desender,True,perception,confidence rating,continuous (50-100),True,20.0,640.0,49.0,0.979999999999997,50.0,0.907,Stimulus mean sd Condition,1.0,,confirmation
+Desender_2018_Exp2,desender,True,perception,confidence rating,continuous (50-100),True,50.0,640.0,49.0,0.979999999999997,50.0,,Stimulus mean sd Condition,1.0,,confirmation
+Desender_2021_Cognit,desender,True,perception,confidence rating,3 point or 6 point (depending on condition),False,,,,,,,,,signed or coded confidence,
+Desender_2021_PsyRes,desender,True,other,confidence rating (prospective and retrospective),6 point scale,True,79.0,252.0,6.0,1.0,6.0,0.661,Stimulus Stimulus1 Stimulus2,1.0,,confirmation
+Desender_2022_Exp1,desender,True,perception,confidence rating,6 point scale,True,43.0,600.0,6.0,1.0,6.0,0.72,Stimulus Coherence Condition,1.0,,confirmation
+Desender_2022_Exp1S,desender,True,perception,confidence rating,continuous (0-100),True,40.0,600.0,101.0,0.0,100.0,0.724,Stimulus Coherence Condition,1.0,,confirmation
+Desender_2022_Exp2B,desender,True,perception,confidence rating,6 point scale,True,99.0,500.0,6.0,1.0,6.0,0.713,Stimulus Difficulty,1.0,,confirmation
+Dildine_unpub,dildine,True,perception,confidence rating,continuous (0-100),False,,,,,,,,,fewer than 10 people with 150 ratings,
+Double_2017,double,True,other,confidence rating,6-point,False,,,,,,,,,fewer than 10 people with 150 ratings,
+Duyan_2018_Exp1,duyan,True,perception,confidence rating + direction of error judgment,3-point,False,,,,,,,,,not a confidence rating,
+Duyan_2018_Exp2,duyan,True,perception,confidence rating + direction of error judgment,3-point,False,,,,,,,,,not a confidence rating,
+Duyan_2019,duyan,True,perception,confidence rating + direction of error judgment,3-point,False,,,,,,,,,not a confidence rating,
+Duyan_unpub_Exp1,duyan,True,perception,confidence rating + direction of error judgment,3-point,False,,,,,,,,,not a confidence rating,
+Duyan_unpub_Exp2,duyan,True,perception,confidence rating + direction of error judgment,3-point,False,,,,,,,,,not a confidence rating,
+Duyan_unpub_logos,duyan,True,memory,confidence rating,2-point,False,,,,,,,,,fewer than 10 people with 150 ratings,
+Faivre_2018_JN,faivre,True,perception,confidence rating,continuous (0-1),True,56.0,1116.0,201.0,0.0,1.0,0.72,Stimulus,1.0,,confirmation
+Faivre_2018_bioRxiv,faivre,True,perception,confidence rating,6-point,True,37.0,180.0,6.0,1.0,6.0,0.748,Stimulus,1.0,,confirmation
+Fallow_unpub_1,fallow,True,memory,confidence rating,3-point,True,143.0,192.0,3.0,1.0,3.0,0.654,Condition Stimulus,1.0,,confirmation
+Fallow_unpub_2,fallow,True,memory,confidence rating,3-point,True,174.0,192.0,3.0,1.0,3.0,0.669,Condition Stimulus,1.0,,confirmation
+Fallow_unpub_3,fallow,True,memory,confidence rating,3-point,True,136.0,192.0,3.0,1.0,3.0,0.72,Stimulus,1.0,,confirmation
+Filevich_unpub,filevich,True,perception,confidence rating,6-point,True,17.0,591.0,6.0,1.0,6.0,0.717,Stimulus Difficulty Condition,1.0,,confirmation
+Gajdos_2019,gajdos,True,perception,confidence rating,4-point,True,22.0,672.0,4.0,1.0,4.0,0.787,Stimulus,1.0,,development
+Gallagher_2019_Exp1,gallagher,True,perception,confidence rating,2-point,True,15.0,198.0,2.0,0.0,1.0,,Stimulus Condition,1.0,,confirmation
+Gallagher_2019_Exp2,gallagher,True,perception,confidence rating,2-point,True,15.0,220.0,2.0,0.0,1.0,,Stimulus Condition,1.0,,confirmation
+Gherman_2018,gherman,True,perception,confidence rating,9-point,True,30.0,309.0,9.0,1.0,9.0,0.747,Stimulus,1.0,,confirmation
+Haddara_2022_Expt1,haddara,True,perception,confidence rating,4-point,True,443.0,480.0,4.0,1.0,4.0,0.76,Stimulus Task Feedback,1.0,,development
+Haddara_2022_Expt2,haddara,True,perception,confidence rating,4-point,True,75.0,3350.0,4.0,1.0,4.0,0.742,Stimulus Feedback,7.0,,development
+Hainguerlot_2018,hainguerlot,True,perception,confidence rating,6-point,True,65.0,512.0,6.0,0.5,1.0,0.715,Stimulus,1.0,,confirmation
+Hainguerlot_unpub,hainguerlot,True,perception,confidence rating,continuous (50-100),True,69.0,512.0,6.0,0.5,1.0,0.709,Stimulus,1.0,,confirmation
+Hellmann_2023_Exp1,hellmann,True,perception,confidence rating,continuous (-1 to 1),False,,,,,,,,,signed or coded confidence,
+Hellmann_2023_Exp2,hellmann,True,perception,confidence rating,continuous (-1 to 1),False,,,,,,,,,signed or coded confidence,
+Hetland_unpub,hetland,True,memory,confidence rating,2-point,False,,,,,,,,,fewer than 10 people with 150 ratings,
+Hu_2017,hu,True,memory,confidence rating,6-point,True,35.0,150.0,6.0,1.0,6.0,0.823,Stimulus,1.0,,development
+Jachs_2015_Exp1,jachs,True,perception,confidence rating & visibility,3-point,False,,,,,,,,,not a confidence rating,
+Jachs_2015_Exp2,jachs,True,perception,confidence rating & visibility,3-point,False,,,,,,,,,not a confidence rating,
+Jachs_2015_Exp3,jachs,True,perception,confidence rating & visibility,2-point,False,,,,,,,,,not a confidence rating,
+Jaquiery_unpub,jaquiery,True,perception,confidence rating,continuous (100% left to 100% right),False,,,,,,,,,signed or coded confidence,
+Kantner_2010,kantner,True,memory,confidence rating,3-point,True,78.0,150.0,3.0,1.0,3.0,0.693,Stimulus Condition,1.0,,development
+Kantner_2012_E1,kantner,True,memory,confidence rating,3-point,True,41.0,192.0,3.0,1.0,3.0,0.727,Stimulus,1.0,,development
+Kantner_2012_E2,kantner,True,memory,confidence rating,3-point,True,46.0,192.0,3.0,1.0,3.0,0.714,Stimulus,1.0,,development
+Kantner_2012_E3,kantner,True,memory,confidence rating,3-point,True,147.0,192.0,3.0,1.0,3.0,0.75,Stimulus Condition,1.0,,development
+Kantner_2012_E4,kantner,True,memory,confidence rating,3-point,False,,,,,,,,,fewer than 10 people with 150 ratings,
+Kantner_2014_E1,kantner,True,memory,confidence rating,3-point,True,87.0,192.0,3.0,1.0,3.0,0.806,Stimulus,1.0,,development
+Kantner_2014_E2,kantner,True,memory,confidence rating,3-point,True,74.0,172.0,3.0,1.0,3.0,0.73,Stimulus StimulusType,1.0,,development
+Kantner_unpub1,kantner,True,memory,confidence rating,3-point,False,,,,,,,,,fewer than 10 people with 150 ratings,
+Kantner_unpub2,kantner,True,memory,confidence rating,3-point,True,67.0,150.0,3.0,1.0,3.0,0.699,Stimulus Condition,1.0,,development
+Konishi_2019,konishi,True,perception,confidence rating,continuous (50-100),False,,,,,,,,,no single confidence column,
+Kreis_2019,kreis,True,memory,confidence wedge,continuous (0-180),False,,,,,,,,,not a confidence rating,
+Kvam_2015_ch,kvam,True,perception,confidence rating,continuous (50-100),False,,,,,,,,,fewer than 10 people with 150 ratings,
+Kvam_2015_nc,kvam,True,perception,confidence rating,continuous (50-100),False,,,,,,,,,fewer than 10 people with 150 ratings,
+Kvam_2016,kvam,True,perception,confidence rating,continuous (50-100),True,23.0,160.0,51.0,50.0,100.0,0.858,Stimulus,1.0,,development
+Law_unpub,law,True,perception,confidence rating,4-point,True,16.0,1200.0,4.0,1.0,4.0,0.699,Stimulus coh_level coherence,1.0,,development
+Lebreton_2018,lebreton,True,perception,confidence rating,continuous (50-100),True,83.0,240.0,11.0,0.5,1.0,0.684,Stimulus stim1 stim2 feedback_lottery,1.0,,confirmation
+Lempert_2015,lempert,True,perception,confidence rating,6-point,False,,,,,,,,,fewer than 10 people with 150 ratings,
+Lindsay_2014,lindsay,True,memory,confidence rating,3-point,True,47.0,192.0,3.0,1.0,3.0,0.671,Stimulus Condition,1.0,,confirmation
+Lo_unpub,lo,True,perception,confidence rating,11-point,True,32.0,600.0,11.0,0.0,10.0,0.728,Stimulus Contrast Condition Side,1.0,,confirmation
+Locke_2020,locke,True,perception,confidence rating,2-point,True,10.0,4900.0,2.0,0.0,1.0,0.738,Stimulus Difficulty Condition,7.0,,confirmation
+Maniscalco_2017_expt1,maniscalco,True,perception,confidence rating,4-point,True,30.0,999.0,4.0,1.0,4.0,0.793,Stimulus,1.0,,confirmation
+Maniscalco_2017_expt2,maniscalco,True,perception,confidence rating,4-point,True,41.0,510.0,4.0,1.0,4.0,0.715,Stimulus Contrast ContrastLevel,1.0,,confirmation
+Maniscalco_2017_expt3,maniscalco,True,perception,confidence rating,4-point,True,21.0,743.0,4.0,1.0,4.0,0.796,Stimulus,1.0,,confirmation
+Maniscalco_2017_expt4,maniscalco,True,perception,wager,4-point,True,33.0,745.0,4.0,1.0,4.0,0.821,Stimulus,1.0,,confirmation
+Martin_unpub,martin,True,perception,visibility,2-point,False,,,,,,,,,not a confidence rating,
+Massoni_2017,massoni,True,perception,confidence rating,continuous (0-100),False,,,,,,,,,fewer than 10 people with 150 ratings,
+Massoni_unpub,massoni,True,perception,confidence rating,continuous (0-100),True,50.0,200.0,11.0,0.0,1.0,0.683,Stimulus Difficulty Feedback,1.0,,confirmation
+Matthews_2018_exp1,matthews,True,perception,confidence rating,4-point,False,,,,,,,,,no single confidence column,
+Matthews_2018_exp2,matthews,True,perception,confidence rating,4-point,False,,,,,,,,,no single confidence column,
+Matthews_2019,matthews,True,memory,confidence rating,4-point,True,34.0,582.0,4.0,1.0,4.0,0.637,Lag Condition_Scene Condition_Orientation Task,1.0,,confirmation
+Matthews_unpub,matthews,True,perception,confidence rating,4-point,False,,,,,,,,,no single confidence column,
+Mazancieux_2018,mazancieux,True,other,confidence rating,11-point,True,181.0,160.0,11.0,0.0,10.0,0.777,Stimulus Task,1.0,,confirmation
+Mazor_2020,mazor,True,perception,confidence rating,6-point,True,46.0,397.0,6.0,1.0,6.0,0.744,Stimulus Condition Contrast,1.0,,confirmation
+Mazor_2021_Expt1,mazor,True,perception,confidence rating,0-1 continuous,False,,,,,,,,,fewer than 10 people with 150 ratings,
+Mazor_2021_Expt2,mazor,True,perception,confidence rating,0-1 continuous,False,,,,,,,,,fewer than 10 people with 150 ratings,
+Mazor_2021_Expt3,mazor,True,perception,confidence rating,0-1 continuous,False,,,,,,,,,fewer than 10 people with 150 ratings,
+Mazor_2021_Expt4,mazor,True,perception,confidence rating,0-1 continuous,False,,,,,,,,,fewer than 10 people with 150 ratings,
+Mazor_2021_Expt5,mazor,True,perception,confidence rating,0-1 continuous,False,,,,,,,,,fewer than 10 people with 150 ratings,
+Mazor_2021_Expt6,mazor,True,perception,confidence rating,0-1 continuous,False,,,,,,,,,fewer than 10 people with 150 ratings,
+Mazor_2021_Expt7,mazor,True,perception,confidence rating,0-1 continuous,False,,,,,,,,,fewer than 10 people with 150 ratings,
+Mei_2019_Exp1,mei,True,perception,confidence rating & visibility,2-point,False,,,,,,,,,not a confidence rating,
+Mei_2019_Exp2,mei,True,perception,confidence rating & visibility,2-point,False,,,,,,,,,not a confidence rating,
+OHora_2017,ohora,True,perception,wager,5-point,True,27.0,480.0,5.0,10.0,50.0,0.665,Stimulus Coherence,1.0,,confirmation
+OHora_unpub_1,ohora,True,perception,wager,5-point,True,36.0,480.0,5.0,10.0,50.0,0.679,Stimulus Coherence,1.0,,confirmation
+OHora_unpub_2,ohora,True,perception,wager,5-point,True,28.0,453.0,5.0,10.0,50.0,0.748,Stimulus Coherence,1.0,,confirmation
+Palser_2018,palser,True,perception,confidence rating,continuous (1-99),True,48.0,199.0,108.0,1.0,109.0,0.783,Stimulus Contrast Condition,1.0,,confirmation
+Paulewicz_unpub1,paulewicz,True,other,confidence rating,4-point,False,,,,,,,,,fewer than 10 people with 150 ratings,
+Paulewicz_unpub2,paulewicz,True,other,PAS,4-point,False,,,,,,,,,not a confidence rating,
+Paulewicz_unpub3,paulewicz,True,other,PAS,4-point,False,,,,,,,,,not a confidence rating,
+Paulewicz_unpub4,paulewicz,True,other,PAS,4-point,False,,,,,,,,,not a confidence rating,
+Pereira_2018,pereira,True,perception,confidence rating,continuous (0-1),True,24.0,286.0,101.0,0.0,1.0,0.72,Stimulus,1.0,,development
+Peters_unpub,peters,True,other,confidence rating,continuous (0-100),True,40.0,457.0,101.0,0.0,100.0,0.731,Stimulus Difference Condition,1.0,,confirmation
+Prieto_unpub,prieto,True,perception,confidence rating,continuous (1-6),True,204.0,200.0,802.0,1.0,6.0,0.723,Stimulus Contrast,1.0,,development
+Rahnev_2013,rahnev,True,perception,wager,2-point,True,12.0,4195.0,2.0,1.0,2.0,0.809,Stimulus Contrast Condition,1.0,,confirmation
+Rahnev_2021,rahnev,True,perception,confidence rating,4-point,True,28.0,800.0,4.0,1.0,4.0,0.649,Condition Stimulus stimAngle,1.0,,confirmation
+Rausch_2014,rausch,True,perception,visibility,continuous (0-3),False,,,,,,,,,not a confidence rating,
+Rausch_2016,rausch,True,perception,confidence rating and visibility,continuous (-12 to 12),False,,,,,,,,,not a confidence rating,
+Rausch_2018_Expt1,rausch,True,perception,confidence rating,continuous (-1 to 1),False,,,,,,,,,signed or coded confidence,
+Rausch_2018_Expt2,rausch,True,perception,confidence rating,continuous (-1 to 1),False,,,,,,,,,signed or coded confidence,
+Rausch_2020,rausch,True,perception,confidence scale,4-point,True,25.0,960.0,4.0,1.0,4.0,0.715,Stimulus SOA,1.0,,confirmation
+Recht_unpub,recht,True,perception,confidence rating,2-point,True,10.0,1680.0,2.0,0.0,1.0,0.791,Stimulus Validity CTOA Cue_position,1.0,,development
+Reyes_2015,reyes,True,perception,confidence rating,continuous (1-6),True,27.0,320.0,797.0,1.0,6.0,0.828,Stimulus Contrast,1.0,,confirmation
+Reyes_unpub,reyes,True,perception,confidence rating,continuous (1-6),True,46.0,300.0,499.0,1.0,6.0,0.729,Stimulus Contrast Condition,1.0,,confirmation
+Rouault_2018_Expt1,rouault,True,perception,confidence rating,11-point,True,498.0,210.0,11.0,1.0,11.0,0.718,Stimulus DotDiff,1.0,,confirmation
+Rouault_2018_Expt2,rouault,True,perception,confidence rating,6-point,True,497.0,210.0,6.0,1.0,6.0,0.729,Stimulus DotDiff,1.0,,confirmation
+Rouault_2019,rouault,True,perception,confidence rating,continuous (50-100),True,72.0,180.0,51.0,0.5,1.0,0.716,Stimulus DotDiff,1.0,,confirmation
+Rouault_2020,rouault,True,perception,confidence rating,6-point,True,39.0,198.0,6.0,1.0,6.0,0.764,Stimulus Difficulty,1.0,,confirmation
+Sadeghi_2017_memory,sadeghi,True,memory,confidence rating,6-point,True,50.0,200.0,6.0,1.0,6.0,0.686,Stimulus group,1.0,,confirmation
+Sadeghi_2017_perception,sadeghi,True,perception,confidence rating,6-point,True,50.0,180.0,6.0,1.0,6.0,0.706,Stimulus contrast_difference group,1.0,,confirmation
+Samaha_2016,samaha,True,other,confidence rating,4-point,True,15.0,560.0,4.0,1.0,4.0,0.716,Stimulus Condition Task,1.0,,confirmation
+Samaha_2017_exp1,samaha,True,other,confidence rating,4-point,True,20.0,420.0,4.0,1.0,4.0,,Stimulus Condition Task,1.0,,confirmation
+Samaha_2017_exp2,samaha,True,other,confidence rating,4-point,True,20.0,300.0,4.0,1.0,4.0,,Stimulus Condition Delay,1.0,,confirmation
+Samaha_2017_exp3,samaha,True,other,confidence rating,4-point,True,20.0,900.0,4.0,1.0,4.0,0.785,Stimulus Task Contrast_stair,1.0,,confirmation
+Schmidt_2019_memory,schmidt,True,memory,confidence rating,continuous (1-6),True,27.0,400.0,101.0,1.0,6.0,0.786,Stimulus Condition,1.0,,confirmation
+Schmidt_2019_perception,schmidt,True,perception,confidence rating,continuous (1-6),True,27.0,600.0,101.0,1.0,6.0,0.719,Stimulus Contrast Condition,1.0,,confirmation
+Schurgin_2018,schurgin,True,memory,confidence rating,6-point,True,70.0,300.0,6.0,1.0,6.0,0.875,Stimulus Setsize,1.0,,development
+Seow_2019,seow,True,other,confidence rating,continuous (1-100),True,589.0,300.0,100.0,1.0,100.0,0.662,NumCondition Condition HazRate,1.0,,confirmation
+Shekhar_2018,shekhar,True,perception,confidence rating,4-point,True,19.0,720.0,4.0,1.0,4.0,0.797,Stimulus TMSsite,1.0,,confirmation
+Shekhar_2021,shekhar,True,perception,confidence rating,continuous (50-100),True,20.0,2800.0,501.0,50.0,100.0,0.777,Stimulus Contrast,1.0,,confirmation
+Sherman_2016_JN,sherman,True,perception,confidence rating,2-point,True,19.0,353.0,2.0,0.0,1.0,0.699,Stimulus Contrast Condition,1.0,,confirmation
+Sherman_2016_JOCN,sherman,True,perception,confidence rating,4-point,True,18.0,2040.0,4.0,1.0,4.0,0.831,Stimulus Contrast Condition,2.0,,confirmation
+Sherman_unpub_Expt1,sherman,True,perception,confidence rating,continuous (50-100),True,46.0,960.0,51.0,50.0,100.0,0.739,Stimulus Condition,1.0,,confirmation
+Sherman_unpub_Expt2,sherman,True,perception,confidence rating,continuous (50-100),True,24.0,840.0,51.0,50.0,100.0,0.81,Stimulus NoiseLevel Condition Mean_direction SD_direction,1.0,,confirmation
+Siedlecka_2016,siedlecka,True,other,confidence rating (prospective & retrospective),4-point,False,,,,,,,,,fewer than 10 people with 150 ratings,
+Siedlecka_2018_bioRxiv,siedlecka,True,other,confidence rating (prospective & retrospective),4-point,False,,,,,,,,,fewer than 10 people with 150 ratings,
+Siedlecka_2019,siedlecka,True,perception,PAS,4-point,False,,,,,,,,,not a confidence rating,
+Siedlecka_2019_Exp1,siedlecka,True,memory,confidence rating (prospective & retrospective),4-point,False,,,,,,,,,fewer than 10 people with 150 ratings,
+Siedlecka_2019_Exp2,siedlecka,True,memory,confidence rating (prospective & retrospective),4-point,False,,,,,,,,,fewer than 10 people with 150 ratings,
+Siedlecka_2021,siedlecka,True,perception,confidence rating,4-point,True,54.0,752.0,4.0,1.0,4.0,0.714,Stimulus Condition Difficulty L_dots R_dots,1.0,,development
+Siedlecka_unpub,siedlecka,True,memory,"confidence ratings, prospective",4-point,True,12.0,214.0,4.0,1.0,4.0,0.816,Stimulus Difficulty,1.0,,development
+Sinanaj_2015,sinanaj,True,other,confidence rating,5-point,True,29.0,285.0,5.0,1.0,5.0,,Stimulus,1.0,,confirmation
+Skora_2016,skora,True,other,visibility,4-point,False,,,,,,,,,not a confidence rating,
+Skora_unpub,skora,True,memory,visibility,4-point,False,,,,,,,,,not a confidence rating,
+Song_2011,song,True,perception,confidence rating,6-point,True,18.0,1080.0,6.0,1.0,6.0,0.713,Stimulus Difficulty Task,1.0,,confirmation
+Teuchies_2019,teuchies,True,other,subjective difficulty,continuous (1-100),False,,,,,,,,,not a confidence rating,
+VanBoxtel_2019_Expt1,vanboxtel,True,perception,confidence rating,4-point,True,45.0,1600.0,4.0,1.0,4.0,0.786,Stimulus NoiseLevel_Deg,1.0,,confirmation
+VanBoxtel_2019_Expt2,vanboxtel,True,perception,confidence rating,4-point,True,37.0,1600.0,4.0,1.0,4.0,0.715,Stimulus NoiseLevel_Deg,1.0,,confirmation
+Wang_2017_NatComm,wang,True,perception,confidence rating,3-point,True,15.0,281.0,3.0,1.0,3.0,,Stimulus Group,1.0,,development
+Wang_2017_Neuropsychologia,wang,True,perception,confidence rating,3-point,True,22.0,247.0,3.0,1.0,3.0,,Stimulus Group,1.0,,development
+Wang_2018,wang,True,perception,confidence rating,3-point,True,24.0,503.0,3.0,1.0,3.0,,Stimulus Condition,1.0,,development
+Weidemann_2016,weidemann,True,memory,confidence rating,5-point,True,171.0,5613.0,5.0,1.0,5.0,0.889,Stimulus,20.0,,development
+Wierzchon_2012,wierzchon,True,memory,many types,4-point,False,,,,,,,,,not a confidence rating,
+Wierzchon_2014,wierzchon,True,perception,many types,4-point,False,,,,,,,,,not a confidence rating,
+Wierzchon_2019,wierzchon,True,perception,many types,continuous (0-1),False,,,,,,,,,not a confidence rating,
+Xiang_2021,xiang,True,perception,confidence rating,11-point (0-10),True,300.0,240.0,11.0,0.0,10.0,,Stimulus AveStim Duration Condition,1.0,,confirmation
+Xu_2019_Exp1,xu,True,other,confidence rating,4-point,True,31.0,277.0,4.0,1.0,4.0,0.859,Stimulus Temporal_distance Condition,1.0,,confirmation
+Xu_2019_Exp2,xu,True,other,confidence rating,4-point,True,21.0,174.0,4.0,1.0,4.0,0.687,Stimulus Temporal_distance Condition Task,1.0,,confirmation
+Xue_2024_Exp2,xue,True,perception,confidence rating,continuous (0-1),True,20.0,750.0,653.0,0.5,1.46,0.743,condition stimulus,1.0,,development
+Xue_2024_Exp3,xue,True,perception,confidence rating,continuous (0-1),True,20.0,720.0,576.0,0.5,1.273,0.684,condition stimulus,1.0,,development
+Ye_2018,ye,True,other,confidence rating,4-point,True,18.0,943.0,4.0,1.0,4.0,0.717,Stimulus difficulty Task Condition,1.0,,confirmation
+Yeon_2019,yeon,True,perception,confidence rating,continuous (0-100) / 4-point,True,32.0,630.0,574.0,0.0,4.0,0.774,Stimulus Condition,1.0,,confirmation
+Yeon_unpub_Exp1,yeon,True,perception,confidence rating,4-point,True,24.0,800.0,4.0,1.0,4.0,0.803,Stimulus Coherence Condition,1.0,,confirmation
+Yeon_unpub_Exp2,yeon,True,perception,confidence rating,4-point,True,37.0,800.0,4.0,1.0,4.0,0.731,Stimulus Coherence Condition,1.0,,confirmation
+Zheng_2023,zheng,True,perception,confidence rating,binary,False,,,,,,,,,signed or coded confidence,
+Zheng_2023_NOC,zheng,True,perception,confidence rating,"4-point in one condition, 2-point in the other condtion",True,40.0,800.0,4.0,1.0,4.0,0.802,Group Condition Stimulus,1.0,,confirmation
+Zylberberg_2016,zylberberg,True,other,confidence rating,continuous (0-1),False,,,,,,,,,fewer than 10 people with 150 ratings,
