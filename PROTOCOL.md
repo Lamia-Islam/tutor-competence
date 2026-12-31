@@ -103,3 +103,24 @@ Changes are given in % of the tutor's Brier score.
 | L6 | (ASSISTments) The gain is not carried by one school: the new correction beats both the tutor and the old correction in every held-out school | all schools |
 
 There are 9 settings (3 datasets, 3 tutors). L1 and L3 are claimed only if supported in all 9; the others are reported as counts. On the development classes the misread share did not fall, which is where L5 comes from.
+
+# Part 6: where does a learner's confidence come from? (Eedi, pilot)
+
+Written 31 December 2026, after exploring the 600 development classes and before computing any feature or model of this part on the test classes. The ratings of the test classes are **not** untouched: Parts 3 to 5 used them to predict answers. They have not been used as an outcome before. This is therefore a pilot with frozen weights, not a clean confirmation.
+
+**Question.** Is a rating built from evidence on the topic (local), from the learner's record in other topics (global), or from habit?
+
+**Data.** Development: raters in the 600 Part 2 classes. Test: raters in all other classes of 10–60 learners. All topics. Every feature uses answers from strictly earlier minutes, apart from the rated question itself. BKT and question difficulty come from development learners who never rated.
+
+**Models of the rating** (least squares, weights frozen on development). *Question*: right or wrong, difficulty, their product. *Local*: + BKT logit for the topic. *Global*: + difficulty-adjusted record in other topics. *Both*. *Habit*: question + mean and last of the learner's earlier ratings. *All*. Lines need 10 earlier answers in other topics and 3 earlier ratings. *Practised*: topic met before. *New topic*: never met. Each learner counts equally; results per answer are also reported. Intervals resample classes (2,000).
+
+| | Prediction | Supported if |
+|---|---|---|
+| M1 (main) | On new topics, the global record adds to local evidence | 95% CI of the gain in R² above 0 |
+| M2 | On practised topics, local evidence adds to the global record | same |
+| M3 | Habit explains more than local and global evidence together, on practised and new topics | same, both |
+| M4 | Performance still adds to habit, on practised and new topics | same, both |
+| M5 (main) | Confidence follows experience: within a learner, on new topics, the 20 answers in other topics just before the rating matter more than the 20 just after | 95% CI of the difference in slopes above 0 |
+| M6 | Learners lean on their own record, relative to question difficulty, more than success warrants | 95% CI of the difference in ratios above 0 |
+
+M5 is the test that matters for a theory of confidence. If before and after count the same, the link between performance and confidence is a stable or slowly changing trait, not learning from recent results. On the development classes M1 to M4 pass, and M5 and M6 do not (M5 difference 0.007 [−0.041, 0.049]; M6 0.14 [−0.05, 0.34]).
