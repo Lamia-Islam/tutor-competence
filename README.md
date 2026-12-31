@@ -234,3 +234,13 @@ Part 6 of `PROTOCOL.md`: weights frozen on the 600 development classes, tested o
 Checks on M5, added after seeing it fail and so exploratory (`results/confidence_check.json`): whichever window is closer in time matters more, before or after, which fits a slowly drifting state. With windows at similar distances the difference is 0.015 [−0.018, 0.045]. A planted effect of 0.05 is detected and one of 0.03 is not, so a small effect of recent results cannot be ruled out.
 
 Limits: learners chose when to rate, there is no neural data, and the data do not show when learners saw whether they were right.
+
+### Follow-up: a better test of whether results shape confidence (exploratory)
+
+M5 failed and stays failed. Its 20 answers spanned a median of about a week, so the follow-up looks at the hour around a rating. It was designed on the data of Part 6 and is **not confirmed** (`src/confidence_time.py`, `results/confidence_time_exploratory.json`).
+
+- **Same topic, within the hour:** past results relate to a rating more than future ones do (slopes 0.194 and 0.120). Correctness shows a gap too (0.386 and 0.314), so part of this is changing skill. Set against correctness, the past still weighs extra (index 0.121 [0.097, 0.144]). In simulations, learners whose confidence only grows with familiarity give 0.111, so this index alone proves nothing about results.
+- **First two answers ever in a topic:** result 1 on rating 2, against result 2 on rating 1. Familiarity does not produce a gap here in simulations (0.003, standard error 0.003). Real gap: 0.009 [0.002, 0.016], 80,025 pairs. It is small and not robust: near zero when the two answers are more than 5 minutes apart, and its interval includes zero when the two questions are similarly hard.
+- **Other topics:** no clear extra weight on the past (index 0.053 [−0.011, 0.116]).
+
+The untouched Eedi learners hold only about 10,000 such pairs, which gives 15% power for a gap of 0.009. About 92,000 would be needed for 80%. Their answers and ratings were therefore left unanalysed. A confirmation needs other data, ideally with feedback at a known time.
