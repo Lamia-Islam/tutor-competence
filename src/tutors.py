@@ -1,6 +1,6 @@
 """Fit one tutor on one fold; save its predictions for real learners and for learners simulated from the tutor.
 
-python src/tutors.py <as2009|as2017> <bkt|pfa|dkt> <fold> [seed]
+python src/tutors.py <as2009|as2017|eedi> <bkt|pfa|dkt> <fold> [seed]
 """
 import pickle, sys, time, warnings
 from pathlib import Path
@@ -171,6 +171,12 @@ if __name__ == "__main__":
     X = np.where(M, d.correct.to_numpy()[I], 0).astype(float)
     meta["split"] = np.where(meta.user.isin(new), "new_school", "in_dist")
     meta["school"] = meta.user.map(d.groupby("user").school.first())
+    if name == "eedi":
+        meta["cls"] = meta.user.map(d.groupby("user").cls.first())
+        t = d.minute.to_numpy()[I]
+        meta["ordered"] = t[:, K] > t[:, K - 1]                       # answer 6 came in a later minute than answer 5
+        r = np.where(M, d.rating.to_numpy()[I], np.nan)[:, :K]
+        meta["n_rated"], meta["rating"] = np.isfinite(r).sum(1), np.nansum(r, 1) / np.maximum(np.isfinite(r).sum(1), 1) / 100
     meta["fold"], info = f, {}
     if tutor == "dkt": P, S, A, info = run_dkt(d, tr, ev, I, M, seed)
     else: P, S, A = dict(bkt=run_bkt, pfa=run_pfa)[tutor](d, tr, meta, X, M, np.random.default_rng([7, f]), 5)

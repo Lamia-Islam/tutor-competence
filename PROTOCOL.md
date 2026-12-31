@@ -26,3 +26,19 @@ For C3, BKT refits the learner's starting knowledge as in Study 1. PFA and DKT g
 A prediction holds in general only if it is supported in at least 4 of the 5 test settings. All results are reported, supported or not. Schools are too few to resample, so per-school results are listed.
 
 **DKT and 2009 data.** Some 2009 problems carry several skills and appear as several rows with the same answer. DKT predicts every row of such a problem from the history before the problem, so it never sees the answer in advance.
+
+# Part 2: another platform (Eedi)
+
+Written 31 December 2026, after Part 1 and before fitting any tutor on Eedi. Only counts (answers, learners, classes, ratings, time stamps) had been looked at.
+
+**Data.** NeurIPS 2020 Education Challenge, tasks 1 and 2 (UK pupils, multiple-choice mathematics questions). 600 classes drawn at random from the 4,612 with 10–60 learners; a learner's class is the group with most of their answers. `src/prepare_eedi.py`, seed 2020.
+
+**Differences from Part 1**
+- Eedi records classes, not schools. The 600 classes are split into 5 blocks, and whole classes are held out. This is a milder change than a new school.
+- Skill = finest topic. Questions with several topics are left out.
+- Time is recorded to the minute, and many answers share a minute. Their order is drawn at random. As a check, results are repeated on sequences whose sixth answer came in a later minute than the fifth.
+- The bootstrap resamples classes, not learners.
+
+**Predictions.** N1–N3 and C1–C3 with the rules of Part 1, for BKT, PFA and DKT (5 seeds). N1 and N2 failed in Part 1 and are repeated as they were. A prediction holds on Eedi if it is supported for at least 2 of the 3 tutors.
+
+**S1, asking the learner.** Some learners rated their confidence in an answer (0–100). In sequences with at least 3 of the first 5 answers rated, the mean rating is added to the correction (logit, early error). Correction weights are fitted on the held-out classes of the other 4 blocks. Prediction: the rating improves the correction (95% CI of the Brier difference below 0), for at least 2 of the 3 tutors. Learners chose whether to rate, so this describes learners who do.
