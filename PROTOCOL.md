@@ -124,3 +124,23 @@ Written 31 December 2026, after exploring the 600 development classes and before
 | M6 | Learners lean on their own record, relative to question difficulty, more than success warrants | 95% CI of the difference in ratios above 0 |
 
 M5 is the test that matters for a theory of confidence. If before and after count the same, the link between performance and confidence is a stable or slowly changing trait, not learning from recent results. On the development classes M1 to M4 pass, and M5 and M6 do not (M5 difference 0.007 [−0.041, 0.049]; M6 0.14 [−0.05, 0.34]).
+
+# Part 7: does seeing a result change the next confidence rating? (Confidence Database, assigned feedback)
+
+Written 31 December 2026, after Part 6 and its exploratory follow-up, and before looking at any response or rating in the datasets below. Seen so far: readme files, column names, group sizes and trial counts. The analysis (`src/feedback.py`) was checked on simulated people only.
+
+**Why.** M5 of Part 6 failed and stays failed. On Eedi the time at which learners see a result is unknown, and familiarity can imitate an effect of results. This is a **new, narrower prediction**: a result a person sees moves their next rating in the same task. When feedback is assigned at random, skill, drift and familiarity are alike in both groups.
+
+**Data.** Main: Haddara & Rahnev 2022, Experiment 1, task 1 (443 people, 225 given feedback at random, 330 trials). Replications: Haddara & Rahnev 2022, Experiment 2 (75 people, 7 days); Kantner & Lindsay 2010, Experiment 4 (78 people, recognition memory); Siedlecka et al. 2019 (37 people, both conditions each). The Siedlecka readme already reports this effect, on ratings of visual clarity, so that one is a check of the method and not new evidence.
+
+**Measure.** Per person, least squares of the rating (scaled 0–1) on the previous result, given the current result, the previous rating and trial number. Everyone with at least 50 usable trials is kept; a check drops people under 55% correct. Intervals resample people (5,000).
+
+| | Prediction | Supported if |
+|---|---|---|
+| R1 (main) | The previous result matters more with feedback than without | 95% CI of the difference above 0 in the main study |
+| R2 | This is not a general difference between groups: the next result, which nobody has seen, does not show it | 95% CI of that difference includes 0, and past minus future differs between groups with 95% CI above 0 |
+| R3 | R1 holds in other studies | same as R1, reported per study |
+| R4 | The effect of the last five results together is larger with feedback | 95% CI above 0 |
+| R5 | Global confidence: in a second task without feedback, people who did well in the first are more confident, given their accuracy in the second, and more so if they had seen their results | 95% CI of the difference in slopes above 0 |
+
+In simulations with these group sizes, R1 finds an effect of 0.01 in 92% of runs and none when there is none. The replications are much smaller, and the power of R5 was not computed. All results are reported, supported or not. There is no further round of changes to this test after the run.
