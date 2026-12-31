@@ -59,3 +59,22 @@ Written 31 December 2026, after Part 2 and before looking at any rating, answer 
 | F4 | The rating helps find learners the tutor is too optimistic about (summed future residual z < −1.645) | 95% CI of the AUROC gain over logit and early error above 0 |
 
 F1 is claimed only if supported for all 3 tutors (BKT, PFA, DKT with 5 seeds); F2–F4 for at least 2.
+
+# Part 4: is asking worth more for learners the tutor does not know? (Eedi, learners outside normal classes)
+
+Written 31 December 2026, after Part 3 and before looking at any answer or prediction of the learners used here. Only counts had been looked at.
+
+**Data.** Test: the 28,644 learners whose main group has fewer than 10 or more than 60 learners, untouched so far. Every sequence with at least 2 answers whose first answer was rated. History = number of earlier answers on any topic: 0, 1–9, 10–49, 50 or more.
+
+**Task.** After one answer in a skill, predict the second. This is the cheapest form of asking: one rating.
+
+**Frozen correction.** Tutors as in Part 3. For each history group, weights are fitted on the Part 3 classes: tutor logit, error on the first answer and accuracy on all earlier answers, with or without the rating of the first answer. The bootstrap resamples groups of up to 60 learners as wholes, and learners one by one in larger groups (2,000).
+
+| | Prediction | Supported if |
+|---|---|---|
+| G1 (main) | For learners with no history, the rating improves the prediction | 95% CI of the Brier change below 0 |
+| G2 (main) | The rating is worth more with history 0–9 than with 50 or more | 95% CI of the difference in Brier change below 0 |
+| G3 | The overall gain is not only due to who chooses to rate: it remains after weighting rated sequences to look like all sequences (inverse probability of rating, from first answer, tutor logit, history, earlier accuracy, topic and month; weights capped at their 99th percentile) | 95% CI below 0 |
+| G4 | It also remains among learners who rate at least 80% of their answers, who do not pick which answers to rate | 95% CI below 0 |
+
+G1 and G2 are claimed only if supported for all 3 tutors; G3 and G4 for at least 2. Weighting can only correct for what is measured.

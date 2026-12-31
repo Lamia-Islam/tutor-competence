@@ -13,11 +13,11 @@ warnings.filterwarnings("ignore", category=FutureWarning)
 W, N = 200, K + H
 
 
-def table(d, users):
-    """Sequences of at least K+3 answers by these learners, with positions of the first K+H rows in d."""
+def table(d, users, shortest=K + 3):
+    """Sequences of at least `shortest` answers by these learners, with positions of the first K+H rows in d."""
     g = d[d.user.isin(users)]
     pos = g.groupby(["user", "sk"]).indices
-    keys = [(u, s) for (u, s), ix in pos.items() if len(ix) >= K + 3]
+    keys = [(u, s) for (u, s), ix in pos.items() if len(ix) >= shortest]
     I, M = np.zeros((len(keys), N), int), np.zeros((len(keys), N), bool)
     for r, k in enumerate(keys):
         ix = g.index.to_numpy()[pos[k]][:N]
