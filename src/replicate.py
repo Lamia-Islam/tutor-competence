@@ -35,7 +35,7 @@ def full_shift(X, P):
 
 
 def setting(ds, tutor, seed):
-    real, sims, acts = [], None, []
+    real, sims, steps = [], None, []
     for fold in range(N_SCHOOLS[ds]):
         r = pickle.load(open(ROOT / f"data/runs/{ds}_{tutor}_{fold}_{seed}.pkl", "rb"))
         X, P, M, meta = r["X"], r["P"], r["M"], r["meta"]
@@ -50,9 +50,22 @@ def setting(ds, tutor, seed):
             c = np.column_stack(c)
             m = LogisticRegression(C=100).fit(c[a], y[a], sample_weight=w[a])
             f[name] = se(m.predict_proba(c)[:, 1])
+        if ds == "eedi":
+            f["row"] = [f"{fold}-{k}" for k in range(len(f))]
+            steps.append(pd.DataFrame(dict(row=f.row.to_numpy()[i], fold=fold, y=y, z=z, e=e, w=w))[(f.split == "new_school").to_numpy()[i] & (f.n_rated >= 3).to_numpy()[i]])
         real.append(f)
         g = [meta.assign(**features(Y, Q, M)) for Y, Q in r["sims"]]
         sims = [g] if sims is None else sims + [g]
+
+    if steps:                                                         # S1: add the learner's own confidence rating
+        T, F = pd.concat(steps), pd.concat(real).set_index("row")
+        T["rating"] = F.rating.reindex(T.row).to_numpy()
+        for name, c in dict(no_rating=["z", "e"], with_rating=["z", "e", "rating"]).items():
+            for fold in T.fold.unique():
+                a, b = T[T.fold != fold], T[T.fold == fold]
+                q = LogisticRegression(C=100).fit(a[c], a.y, sample_weight=a.w).predict_proba(b[c])[:, 1]
+                F.loc[b.row.unique(), name] = ((b.y - q) ** 2 * b.w).groupby(b.row, sort=False).sum()
+        real = [F.reset_index(drop=True)]
 
     def label(D):
         D = D.reset_index(drop=True)
@@ -72,16 +85,21 @@ def stats(N):
     o["early_r"] = np.corrcoef(N.early, N.future)[0, 1]
     for a in ACTS: o[a] = 1000 * (N[a] - N.brier).mean()
     o["early_adds"] = o["recal_early"] - o["recal"]
+    if "with_rating" in N:
+        q = N[N.with_rating.notna()]
+        o["rating_adds"] = 1000 * (q.with_rating - q.no_rating).mean()
     return o
 
 
-def run(ds, tutor):
+def run(ds, tutor, strict=False):
     data = [setting(ds, tutor, s) for s in (range(5) if tutor == "dkt" else [0])]
     reals = [r for r, _ in data]
     mean = lambda L: {k: float(np.mean([x[k] for x in L])) for k in L[0]}
-    per_seed = [stats(r) for r in reals]
-    pt, sim = mean(per_seed), mean([stats(q.assign(full_fit=0., recal=0., recal_early=0.)) for _, S in data for q in S])
-    ix = reals[0].groupby("user").indices; users = np.array(list(ix)); rng = np.random.default_rng(1)
+    sim = mean([stats((q[q.ordered] if strict else q).assign(full_fit=0., recal=0., recal_early=0.)) for _, S in data for q in S])
+    unit = "cls" if ds == "eedi" else "user"
+    if strict: reals = [r[r.ordered].reset_index(drop=True) for r in reals]
+    per_seed = [stats(r) for r in reals]; pt = mean(per_seed)
+    ix = reals[0].groupby(unit).indices; users = np.array(list(ix)); rng = np.random.default_rng(1)
     boots = []
     for _ in range(B):
         take = np.concatenate([ix[u] for u in rng.choice(users, len(users))])
@@ -90,22 +108,22 @@ def run(ds, tutor):
     share = (sim["unreliable|evidence"] - .5) / (pt["unreliable|evidence"] - .5)
     v = dict(N1=ci["ev-acc"][1] < .02, N2=share >= .5, N3=ci["misfit_rate"][0] > sim["misfit_rate"],
              C1=ci["recal_early"][1] < 0, C2=ci["early_adds"][1] < 0, C3=ci["full_fit"][0] > 0)
+    if "rating_adds" in pt: v["S1"] = ci["rating_adds"][1] < 0
+    rated = reals[0][reals[0].with_rating.notna()] if "with_rating" in reals[0] else None
     sch = {str(s): dict(n=int((reals[0].school == s).sum()), **{a: float(np.mean([1000 * (r[a] - r.brier)[r.school == s].mean() for r in reals])) for a in ACTS})
            for s in reals[0].school.unique()}
-    return dict(dataset=ds, tutor=tutor, n=len(reals[0]), learners=len(users), real=pt, ci=ci, simulated={k: x for k, x in sim.items() if k not in ACTS + ["early_adds"]},
+    return dict(dataset=ds, tutor=tutor, n=len(reals[0]), learners=int(reals[0].user.nunique()), real=pt, ci=ci, simulated={k: x for k, x in sim.items() if k not in ACTS + ["early_adds", "rating_adds"]},
+                units=len(users), rated=None if rated is None else dict(n=len(rated), learners=int(rated.user.nunique()), classes=int(rated.cls.nunique())),
                 noise_share=float(share), supported={k: bool(x) for k, x in v.items()}, per_school=sch,
                 seed_range={k: [float(min(s[k] for s in per_seed)), float(max(s[k] for s in per_seed))] for k in pt} if tutor == "dkt" else None)
 
 
-if __name__ == "__main__":
-    if len(sys.argv) > 1:
-        r = run(sys.argv[1], sys.argv[2]); json.dump(r, open(ROOT / f"data/runs/{sys.argv[1]}_{sys.argv[2]}.json", "w")); sys.exit()
-    R = [json.load(open(ROOT / f"data/runs/{d}_{t}.json")) for d in ("as2009", "as2017") for t in ("bkt", "pfa", "dkt")]
-    test = [r for r in R if (r["dataset"], r["tutor"]) != ("as2009", "bkt")]
-    votes = {k: sum(r["supported"][k] for r in test) for k in ("N1", "N2", "N3", "C1", "C2", "C3")}
-    json.dump(dict(settings=R, supported_of_5=votes), open(ROOT / "results/replication.json", "w"), indent=1)
+def report(R, path, title, test):
+    keys = [k for k in ("N1", "N2", "N3", "C1", "C2", "C3", "S1") if k in R[0]["supported"]]
+    votes = {k: sum(r["supported"][k] for r in test) for k in keys}
+    json.dump({"settings": R, f"supported_of_{len(test)}": votes}, open(ROOT / f"results/{path}.json", "w"), indent=1)
     c = lambda r, k, f="{:+.2f}": f"{f.format(r['real'][k])} [{f.format(r['ci'][k][0])}, {f.format(r['ci'][k][1])}]"
-    L = ["| | " + " | ".join(f"{r['dataset'][2:]} {r['tutor'].upper()}" for r in R) + " |", "|---" * 7 + "|"]
+    L = ["| | " + " | ".join(title(r) for r in R) + " |", "|---" * (len(R) + 1) + "|"]
     row = lambda n, f: L.append(f"| {n} | " + " | ".join(f(r) for r in R) + " |")
     row("Sequences / learners", lambda r: f"{r['n']} / {r['learners']}")
     row("Brier", lambda r: f"{r['real']['brier']:.3f}")
@@ -115,8 +133,22 @@ if __name__ == "__main__":
     row("Misfit rate % (simulated)", lambda r: f"{100 * r['real']['misfit_rate']:.1f} ({100 * r['simulated']['misfit_rate']:.1f})")
     for s in SC: row(f"AUROC misfit, {s}", lambda r: f"{r['real']['misfit|' + s]:.3f}")
     row("Early vs future residual r (simulated)", lambda r: f"{r['real']['early_r']:.2f} ({r['simulated']['early_r']:.2f})")
-    for k, n in dict(full_fit="Full fit", recal="Recalibrate", recal_early="Recalibrate + early error", early_adds="Early error beyond recalibration").items():
-        row(f"{n}, Brier change ×10⁻³", lambda r: c(r, k))
-    for k in votes: row(k, lambda r: "yes" if r["supported"][k] else "no")
-    L += ["", "Supported in the 5 test settings: " + ", ".join(f"{k} {v}/5" for k, v in votes.items())]
-    (ROOT / "results/replication.md").write_text("\n".join(L) + "\n"); print("\n".join(L))
+    for k, n in dict(full_fit="Full fit", recal="Recalibrate", recal_early="Recalibrate + early error", early_adds="Early error beyond recalibration", rating_adds="Learner's rating beyond early error").items():
+        if k in R[0]["real"]: row(f"{n}, Brier change ×10⁻³", lambda r: c(r, k))
+    for k in keys: row(k, lambda r: "yes" if r["supported"][k] else "no")
+    L += ["", f"Supported in the {len(test)} test settings: " + ", ".join(f"{k} {v}/{len(test)}" for k, v in votes.items())]
+    (ROOT / f"results/{path}.md").write_text("\n".join(L) + "\n"); print("\n".join(L), "\n")
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a:
+        strict = len(a) > 2 and a[2] == "ordered"
+        json.dump(run(a[0], a[1], strict), open(ROOT / f"data/runs/{a[0]}_{a[1]}{'_ordered' if strict else ''}.json", "w")); sys.exit()
+    get = lambda n: json.load(open(ROOT / f"data/runs/{n}.json"))
+    name = lambda r: f"{r['dataset'].replace('as', '')} {r['tutor'].upper()}"
+    R = [get(f"{d}_{t}") for d in ("as2009", "as2017") for t in ("bkt", "pfa", "dkt")]
+    report(R, "replication", name, [r for r in R if (r["dataset"], r["tutor"]) != ("as2009", "bkt")])
+    for s, p in (("", "eedi"), ("_ordered", "eedi_ordered")):
+        R = [get(f"eedi_{t}{s}") for t in ("bkt", "pfa", "dkt")]
+        report(R, p, name, R)

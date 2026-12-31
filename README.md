@@ -59,7 +59,25 @@ The predictions and the rule for judging them were committed in `PROTOCOL.md` be
 
 Findings 1 and 5 above therefore describe 2009, not tutors in general. No score detects real misreading well in any setting (AUROC at most 0.61).
 
-**Next study:** a dataset from another platform, since both datasets here come from ASSISTments.
+## Another platform: Eedi
+
+Part 2 of `PROTOCOL.md`, also committed before the runs: 600 classes and 10,077 evaluated learners from the UK platform Eedi, holding out whole classes, with intervals that resample classes. Full tables: `results/eedi.md`, and `results/eedi_ordered.md` for the check on sequences with a clear time order.
+
+| Prediction | Tutors (of 3) | |
+|---|---|---|
+| Real misreading exists | 3 | 10.2–12.7% of sequences misfit, against 8.2–8.4% by chance |
+| Fitting the learner fully to 5 answers does harm | 3 | |
+| Recalibration plus the early error helps | 2 | BKT −1.15, DKT −0.55 ×10⁻³; PFA −0.17, interval includes zero |
+| The early error adds to recalibration alone | 2 | BKT −0.35, DKT −0.49 ×10⁻³; nothing for PFA |
+| **The learner's own confidence rating adds to the correction** | 3 | −0.27 to −0.60 ×10⁻³; 2 of 3 in the time-order check (DKT interval includes zero) |
+| At least half of evidence's signal is noise | 3 | passes the rule, but for BKT and PFA the simulated value is above the real one, so the ratio is not a real share |
+| Evidence is no better than simple accuracy | 1 | 2 of 3 in the time-order check; still not a general result |
+
+The rating result covers 5,671 sequences from 1,883 learners who chose to rate their answers. The gains are small everywhere (at most 0.6% of the Brier score on Eedi).
+
+**Across all three datasets:** real misreading exists in all 9 settings, and trusting 5 answers fully does harm in all 9. A small learned correction helps BKT and DKT in every dataset but PFA only in one of three. No score picks out the misread learners well (AUROC at most 0.61).
+
+**Next:** what separates the misread learners, since none of these scores does, and whether being asked, rather than choosing, to rate changes the value of the rating.
 
 ## Reproduce
 
@@ -76,7 +94,14 @@ python src/noise_check.py      # under a minute
 curl -L -o data/raw/as2017.csv "https://media.githubusercontent.com/media/SajanHirusha/resource3/master/Released%20Full%20Dataset/anonymized_full_release_competition_dataset.csv"
 python src/tutors.py as2017 dkt 0 0    # dataset, tutor, fold, seed; repeat for all folds (2009: 0-7, 2017: 0-3) and DKT seeds 0-4
 python src/replicate.py as2017 dkt     # once per dataset and tutor
-python src/replicate.py                # combines them
+
+# Eedi: download the NeurIPS 2020 Education Challenge data (CC BY-NC-ND 4.0) and unzip it
+curl -L -o eedi.zip https://dqanonymousdata.blob.core.windows.net/neurips-public/data.zip
+python src/prepare_eedi.py <unzipped data folder>
+python src/tutors.py eedi dkt 0 0      # folds 0-4, DKT seeds 0-4
+python src/replicate.py eedi dkt       # and again with a third argument: ordered
+
+python src/replicate.py                # combines everything
 python src/build_site.py       # writes docs/index.html
 ```
 
@@ -88,6 +113,8 @@ ASSISTments 2009–2010 skill-builder data, downloaded from the pyBKT examples m
 
 Feng, M., Heffernan, N. T., & Koedinger, K. R. (2009). Addressing the assessment challenge with an online system that tutors as it assesses. *User Modeling and User-Adapted Interaction*, 19(3), 243–266.
 
+Eedi data: Wang, Z., et al. (2020). Instructions and guide for diagnostic questions: The NeurIPS 2020 Education Challenge. arXiv:2007.12061. The sample is not redistributed here.
+
 ## Files
 
 - `src/bkt.py`: vectorised BKT (fit, forward filter, per-learner prior refit)
@@ -95,11 +122,12 @@ Feng, M., Heffernan, N. T., & Koedinger, K. R. (2009). Addressing the assessment
 - `src/analyse.py`: metrics, bootstrap CIs, dashboard data
 - `src/shrinkage_check.py`: robustness check for the re-reading action
 - `src/noise_check.py`: simulated-learner check, accuracy baseline and learned correction
-- `src/data.py`, `src/tutors.py`, `src/replicate.py`: replication on two datasets and three tutors
+- `src/data.py`, `src/tutors.py`, `src/replicate.py`: replication on three datasets and three tutors
+- `src/prepare_eedi.py`: draws the Eedi sample
 - `src/build_site.py`: injects results into `docs/template.html` → `docs/index.html`
 
 ## Limits
 
-Both datasets come from ASSISTments, and the 2017 file is a third-party copy of the public release. More than half of the new-school sequences in each dataset come from one school. Confidence intervals resample learners, not schools, so they do not show how results would vary across other schools. The simulation shows how much noise alone can explain for this tutor model; it is not an exact split of noise and misreading.
+The 2017 file is a third-party copy of the public release. More than half of the new-school sequences in each ASSISTments dataset come from one school. Eedi has classes but no schools, so it tests a milder change, and many of its answers share a time stamp. For ASSISTments, confidence intervals resample learners, not schools, so they do not show how results would vary across other schools. The simulation shows how much noise alone can explain for this tutor model; it is not an exact split of noise and misreading.
 
 Lamia Islam · PUST
