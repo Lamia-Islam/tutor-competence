@@ -1,0 +1,28 @@
+# Protocol: noise and correction checks on new data and new tutors
+
+Written 31 December 2026, before running any check below on these settings.
+
+**Question.** When a tutor meets learners from a new school, how much of its apparent unreliability is misreading and how much is response noise, and which correction from the first 5 answers helps?
+
+**Settings.** ASSISTments 2009 (8 held-out schools) and ASSISTments 2017 competition data (4 held-out schools), each with BKT, PFA (logistic regression on past successes and failures per skill) and DKT (LSTM, 5 seeds). 2009 + BKT is where the predictions came from, so it is shown but not counted. The other 5 settings are the test.
+
+**Already known.** For all six settings we had earlier computed the AUROC of evidence and confidence, and that the BKT re-read does harm in 2017. We had not computed the accuracy baseline, the simulation, the misfit rate or the learned correction outside 2009 + BKT.
+
+**Fixed choices.** Same as Study 1: 30 most practised skills, first 5 answers read, next 10 predicted, sequences of 8 or more answers, 15% of training learners held back as familiar learners, "unreliable" = future Brier above their 75th percentile in the fold. Misfit = |z| > 1.645 for the summed future residual. Simulated learners answer according to the fitted tutor's own predicted probabilities, 5 repeats per setting (1 per seed for DKT). Learner bootstrap, 1,000 resamples. DKT estimates are averaged over seeds.
+
+**Predictions (new schools), and when each counts as supported**
+
+| | Prediction | Supported if |
+|---|---|---|
+| N1 | Evidence is no useful improvement on accuracy of the first 5 answers for flagging unreliable sequences | upper 95% limit of AUROC(evidence) − AUROC(accuracy) < 0.02 |
+| N2 | At least half of evidence's AUROC above 0.5 is response noise | (simulated − 0.5) / (real − 0.5) ≥ 0.5 |
+| N3 | Real misreading exists | 95% CI of misfit rate, real − simulated, above 0 |
+| C1 | Recalibration plus the early error improves the tutor | 95% CI of the Brier change below 0 |
+| C2 | The early error adds to recalibration alone | 95% CI of the Brier difference below 0 |
+| C3 | Fitting the learner fully to the first 5 answers does harm | 95% CI of the Brier change above 0 |
+
+For C3, BKT refits the learner's starting knowledge as in Study 1. PFA and DKT get a maximum-likelihood shift of the logit, limited to ±3.
+
+A prediction holds in general only if it is supported in at least 4 of the 5 test settings. All results are reported, supported or not. Schools are too few to resample, so per-school results are listed.
+
+**DKT and 2009 data.** Some 2009 problems carry several skills and appear as several rows with the same answer. DKT predicts every row of such a problem from the history before the problem, so it never sees the answer in advance.
